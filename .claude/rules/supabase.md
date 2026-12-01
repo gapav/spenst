@@ -34,6 +34,15 @@ paths:
 - **Mirror the shape in the app**: types in `lib/types.ts`, loading and
   mutations in `components/app-provider.tsx` (with the demo branch), demo
   rows in `lib/demo-data.ts`.
+- **Every migration adds its cases to the RLS suite**,
+  `site/supabase/tests/rls.test.sql` (issue #10, the gate before athletes
+  sign in): a new table goes into `rls_test.tables` with a select, insert,
+  update and delete case, a new policy or grant gets a case for each actor
+  it lets in or keeps out (coach, other team's coach, athlete, teammate,
+  no-team user), and a new RPC a case for who may call it and what it
+  refuses. Run it with `npm run db:test` (rolled back; fails on any
+  `not ok`) after `db:push`. A hole you cannot close in the same change is
+  a `todo_start('#issue …')` around its case plus a filed issue.
 - **Finish the job**: `npm run db:bootstrap`, then `npm run db:push`, which
-  updates the ledger in `DEPLOYMENT.md`. Say what was applied; if the push
+  updates the ledger in `DEPLOYMENT.md`, then `npm run db:test`. Say what was applied; if the push
   failed, say that, with its output.

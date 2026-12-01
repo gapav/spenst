@@ -7,6 +7,8 @@
 #   npm run db:baseline -- <version>  mark migrations up to <version> applied without running them
 #   npm run db:backup               dump public + auth users into backups/
 #   npm run db:sql -- "<sql>"       run SQL (or `-- -f file.sql`) against the project
+#   npm run db:test                 run the pgTAP RLS suite (supabase/tests/rls.test.sql),
+#                                   which rolls back; fails on any `not ok`
 #
 # Adapted from Grep's scripts/migrate.sh and scripts/lib.sh, without the
 # prompts: Spenst has one project, and the agent runs this unattended.
@@ -232,6 +234,52 @@ cmd_sql() {
   fi
 }
 
+# ---------------------------------------------------------------------------
+# The pgTAP suite
+
+# rolls_back <file>: succeeds only for a file whose first statement is
+# `begin;`, whose last is `rollback;`, and which never commits — so running it
+# leaves nothing behind. Comments and blank lines are ignored.
+rolls_back() {
+  local body
+  body="$(sed -e 's/--.*$//' -e 's/[[:space:]]*$//' "$1" | sed '/^[[:space:]]*$/d')"
+  [[ -n "$body" ]] || return 1
+  [[ "$(head -1 <<<"$body" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')" == "begin;" ]] || return 1
+  [[ "$(tail -1 <<<"$body" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')" == "rollback;" ]] || return 1
+  # `end;` alone closes a plpgsql block; `end transaction;` is a commit.
+  ! grep -qiE '(^|;)[[:space:]]*(commit([[:space:]]+(work|transaction))?|end[[:space:]]+(work|transaction))[[:space:]]*;' <<<"$body" || return 1
+  ! grep -qiE '^[[:space:]]*\\' <<<"$body" || return 1
+}
+
+# tap_verdict: reads pgTAP output on stdin, prints a one-line summary, and
+# fails on any `not ok` that is not a `# TODO`, on a plan that does not match
+# the tests run, or on output with no tests at all.
+tap_verdict() {
+  local out total failed todo
+  out="$(cat)"
+  total="$(grep -cE '^(not )?ok [0-9]+' <<<"$out" || true)"
+  failed="$(grep -E '^not ok [0-9]+' <<<"$out" | grep -cvE '# TODO' || true)"
+  todo="$(grep -E '^(not )?ok [0-9]+' <<<"$out" | grep -cE '# TODO' || true)"
+  say "$total tests, $failed failed, $todo todo."
+  (( total > 0 )) || return 1
+  (( failed == 0 )) || return 1
+  ! grep -qE '^# Looks like you planned' <<<"$out" || return 1
+}
+
+cmd_test() {
+  local file="${1:-$SITE_DIR/supabase/tests/rls.test.sql}"
+  [[ -f "$file" ]] || die "No such file: $file"
+  rolls_back "$file" || die "$file must start with begin; end with rollback; and never commit or use psql meta-commands. Nothing was run."
+  connect
+  say "Running ${file#"$SITE_DIR"/} against $PROJECT_REF, in one transaction that is rolled back."
+  local out rc
+  # -q -tA: only the rows pgTAP returns, one TAP line each.
+  out="$(psql -X -q -tA -v ON_ERROR_STOP=1 -f "$file" 2>&1)" && rc=0 || rc=$?
+  sed '/^$/d' <<<"$out"
+  (( rc == 0 )) || die "psql stopped on an error (status $rc); the transaction was rolled back."
+  tap_verdict <<<"$out" || die "The suite failed."
+}
+
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   command -v psql >/dev/null && command -v pg_dump >/dev/null || die "psql and pg_dump are needed: brew install postgresql@17"
   command -v supabase >/dev/null || die "The Supabase CLI is needed: brew install supabase/tap/supabase"
@@ -242,6 +290,7 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
     baseline) cmd_baseline "$@" ;;
     backup) cmd_backup ;;
     sql) cmd_sql "$@" ;;
-    *) die "Usage: db.sh status|push|baseline <version>|backup|sql <sql>" ;;
+    test) cmd_test "$@" ;;
+    *) die "Usage: db.sh status|push|baseline <version>|backup|sql <sql>|test [file]" ;;
   esac
 fi

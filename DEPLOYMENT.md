@@ -79,6 +79,7 @@ npm run db:push                      # back up, dry-run, apply what is pending
 npm run db:baseline -- 202610070005  # mark migrations already in the schema applied
 npm run db:backup                    # dump public and auth users into backups/
 npm run db:sql -- "select …"         # one query, in a transaction
+npm run db:test                      # the pgTAP RLS suite, rolled back
 ```
 
 `db:push` refuses, and applies nothing, when the history is empty but
