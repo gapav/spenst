@@ -5,6 +5,7 @@ import { sectionPresets, type ExerciseSlot, type SectionKind, type SessionConten
 import { detailsForResults } from "./ovr-data";
 import { EMPTY_VALUES as EMPTY_OVR_VALUES, rowChecksum, suggestMapping, type OvrRow } from "./ovr-import";
 import type { Athlete, HandballPosition, Match, Measurement, Profile, Sex, Team, TestDay, TestResult, TrainingSession } from "./types";
+import type { AthleteAccount } from "./athlete-access";
 
 /**
  * Preview data for when Supabase is not configured. Results are generated from
@@ -48,8 +49,16 @@ const seeds: Seed[] = [
   { id: "a-jonas", name: "Jonas H.", born: "2009-03", sex: "M", position: "wing", team: "team-senior", ability: 0.6, asymmetry: 0.03, consent: true, heightCm: 180, sittingCm: 91, massKg: 72 },
 ];
 
+// A few logins, so the roster shows every access status (issue #27).
+const demoAccounts: Record<string, AthleteAccount> = {
+  "a-ida": { profileId: "user-ida", email: "ida@athlete.example", lastSignInAt: "2026-11-28T17:40:00Z" },
+  "a-nora": { profileId: "user-nora", email: "nora@athlete.example", lastSignInAt: null },
+  "a-martin": { profileId: "user-martin", email: "martin@athlete.example", lastSignInAt: "2026-11-30T08:15:00Z" },
+};
+
 export const demoAthletes: Athlete[] = seeds.map((seed) => ({
   id: seed.id, displayName: seed.name, birthMonth: seed.born, sex: seed.sex, position: seed.position, teamIds: [seed.team], measurementConsent: seed.consent,
+  account: demoAccounts[seed.id] ?? null,
 }));
 
 export const demoMeasurements: Measurement[] = seeds.flatMap((seed) => seed.consent && seed.heightCm && seed.massKg

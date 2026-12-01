@@ -51,9 +51,12 @@ session or a block between teams is the planned shortcut (not built).
 
 ## How athletes get in
 
-- The coach invites from the roster (link or QR code). The athlete sets a
-  password and the account is linked to the existing athlete record
-  (`athletes.profile_id`), so earlier tests and profiles are theirs from day one.
+- The coach invites from the athlete's profile by email (issue #27,
+  decision 29; QR codes and links without email are not built). The
+  server route `/api/athletes/invite` creates the login and links it to the
+  existing athlete record (`athletes.profile_id`), so earlier tests and
+  profiles are theirs from day one. Everyone signs in with a six-digit code
+  sent by email; there are no passwords.
 - **14 and up**, counted from the year they turn 14 (Norwegian age classes).
   That is above Norway's age of digital consent (13): athletes consent to
   stored measurements themselves, and there are no guardian accounts.

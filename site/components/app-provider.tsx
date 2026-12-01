@@ -10,6 +10,8 @@ import { mergeOvrRows, OVR_BUCKET, parseSummary, storageFileName, XLSX_TYPE, typ
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { cleanNewAthlete, type NewAthleteInput } from "@/lib/roster";
+import { cleanInviteEmail, type AthleteAccount } from "@/lib/athlete-access";
+import { cleanCode, codeRequestProblem, verifyProblem } from "@/lib/sign-in";
 import { cleanTeamName } from "@/lib/teams";
 import { overlapsOnLevel, periodKindLabels, type Period, type Season, type WeekNote } from "@/lib/season";
 import { cloneContent, type Placement } from "@/lib/planning";
@@ -31,7 +33,8 @@ const SELF_COLOR = "#67467e";
 const PEER_COLOR = "#e9ddf7";
 
 type DbMembership = { team_id: string; profile_id: string; role: TeamRole; teams: { id: string; name: string; population: Population; logo_url: string | null; battery_key: string | null } | null; profiles: { id: string; email: string; full_name: string } | null };
-type DbAthlete = { id: string; display_name: string; birth_month: string; sex: Sex; position: HandballPosition | null; measurement_consent: boolean; team_athletes: { team_id: string }[] | null };
+type DbAthlete = { id: string; display_name: string; birth_month: string; sex: Sex; position: HandballPosition | null; measurement_consent: boolean; team_athletes: { team_id: string }[] | null; profile_id?: string | null; account?: { email: string } | null };
+type DbSignIn = { athlete_id: string; last_sign_in_at: string | null };
 type DbMeasurement = { id: string; athlete_id: string; measured_on: string; height_cm: number | string; sitting_height_cm: number | string | null; body_mass_kg: number | string };
 type DbTestDay = { id: string; team_id: string; held_on: string; title: string; notes: string };
 type DbResult = { id: string; test_day_id: string; athlete_id: string; test_key: string; side: "both" | Side; value: number | string; import_id: string | null; details?: unknown };
@@ -60,7 +63,12 @@ type PersistResult = { error: { message: string } | null; status?: number };
 /** `Herrer senior · 2026` → `Herrer senior`: the part a sidebar has room for. */
 const shortTeamName = (name: string) => name.split("·")[0].trim() || name;
 
-const mapAthlete = (row: DbAthlete): Athlete => ({ id: row.id, displayName: row.display_name, birthMonth: row.birth_month.slice(0, 7), sex: row.sex, position: row.position, measurementConsent: row.measurement_consent, teamIds: (row.team_athletes ?? []).map((link) => link.team_id) });
+// The account comes from `profiles` (decision 30: the email is never on
+// athletes) and its last sign-in from `athlete_sign_ins()`.
+const mapAthlete = (row: DbAthlete, signIns: ReadonlyMap<string, string | null> = new Map()): Athlete => ({
+  id: row.id, displayName: row.display_name, birthMonth: row.birth_month.slice(0, 7), sex: row.sex, position: row.position, measurementConsent: row.measurement_consent, teamIds: (row.team_athletes ?? []).map((link) => link.team_id),
+  account: row.profile_id ? { profileId: row.profile_id, email: row.account?.email ?? "", lastSignInAt: signIns.get(row.id) ?? null } : null,
+});
 const mapMeasurement = (row: DbMeasurement): Measurement => ({ id: row.id, athleteId: row.athlete_id, measuredOn: row.measured_on, heightCm: Number(row.height_cm), sittingHeightCm: row.sitting_height_cm === null ? null : Number(row.sitting_height_cm), bodyMassKg: Number(row.body_mass_kg) });
 const mapTestDay = (row: DbTestDay): TestDay => ({ id: row.id, teamId: row.team_id, heldOn: row.held_on, title: row.title, notes: row.notes });
 // The database keys a whole-body result as side 'both' so the unique
@@ -130,7 +138,14 @@ interface SpenstContextValue {
   setSidebarCollapsed(collapsed: boolean): void;
   setCurrentTeamId(id: string): void;
   clearNotice(): void;
-  signIn(email: string, password: string): Promise<void>;
+  /**
+   * Emails a six-digit code (decision 29). Sign-ups are closed: an address
+   * with no account is told nothing different. Throws only for a rate limit,
+   * a lost connection or a server fault.
+   */
+  requestCode(email: string): Promise<void>;
+  /** Signs in with the emailed code; throws a message for a wrong or expired one. */
+  verifyCode(email: string, code: string): Promise<void>;
   signOut(): Promise<void>;
   /**
    * A new team with the signed-in user as its admin, switched to and handed
@@ -151,6 +166,15 @@ interface SpenstContextValue {
   removeAthleteFromTeam(id: string, teamId: string): Promise<void>;
   /** Deletes the athlete and everything about them. Admins of all their teams only. */
   deleteAthlete(id: string): Promise<void>;
+  /**
+   * Creates the athlete's login and emails them an invite to `/sign-in`
+   * (the server route `/api/athletes/invite`, which holds the secret key).
+   * `resend` replaces an invite that has not been answered, to the same or a
+   * corrected address.
+   */
+  inviteAthlete(id: string, email: string, options?: { resend?: boolean }): Promise<void>;
+  /** Unlinks the athlete's login and deletes it, so they can no longer sign in. */
+  removeAthleteAccess(id: string): Promise<void>;
   /** Starts a test day on the current team and hands back its id. */
   createTestDay(input: { title: string; heldOn: string }): Promise<string>;
   /** Renames, re-dates or re-notes a test day. Any coach on the team. */
@@ -285,9 +309,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   /** Refetches everything the signed-in coach can see, in one parallel batch. */
   const loadPrivateData = useCallback(async (authUser: User) => {
     if (!supabase) return;
-    const [{ data: membershipRows }, { data: athleteRows }, { data: measurementRows }, { data: dayRows }, { data: resultRows }, { data: profileRow }, { data: exerciseRows }, { data: seasonRows }, { data: periodRows }, { data: weekNoteRows }, { data: sessionRows }, { data: importRows }, { data: mappingRows }, { data: batteryRows }, { data: matchRows }] = await Promise.all([
+    const [{ data: membershipRows }, { data: athleteRows }, { data: measurementRows }, { data: dayRows }, { data: resultRows }, { data: profileRow }, { data: exerciseRows }, { data: seasonRows }, { data: periodRows }, { data: weekNoteRows }, { data: sessionRows }, { data: importRows }, { data: mappingRows }, { data: batteryRows }, { data: matchRows }, { data: signInRows }] = await Promise.all([
       supabase.from("team_memberships").select("team_id, profile_id, role, teams(id, name, population, logo_url, battery_key), profiles(id, email, full_name)"),
-      supabase.from("athletes").select("id, display_name, birth_month, sex, position, measurement_consent, team_athletes(team_id)").order("display_name"),
+      supabase.from("athletes").select("id, display_name, birth_month, sex, position, measurement_consent, team_athletes(team_id), profile_id, account:profiles!athletes_profile_id_fkey(email)").order("display_name"),
       supabase.from("athlete_measurements").select("id, athlete_id, measured_on, height_cm, sitting_height_cm, body_mass_kg"),
       supabase.from("test_days").select("id, team_id, held_on, title, notes").order("held_on", { ascending: false }),
       supabase.from("test_results").select("id, test_day_id, athlete_id, test_key, side, value, import_id, details"),
@@ -301,6 +325,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       supabase.from("ovr_mappings").select("team_id, measure_key, test_key, side, first_leg"),
       supabase.from("test_batteries").select("id, team_id, name, description, test_keys").order("name"),
       supabase.from("matches").select("id, team_id, played_on, kick_off, opponent, home, kind, priority, note").order("played_on"),
+      // Not yet migrated reads as "nobody has signed in": statuses say Invited.
+      supabase.rpc("athlete_sign_ins"),
     ]);
     if (profileRow) setUser({ id: profileRow.id, email: profileRow.email, fullName: profileRow.full_name, initials: initials(profileRow.full_name), color: SELF_COLOR, isGlobalAdmin: profileRow.is_global_admin });
     if (membershipRows) {
@@ -316,7 +342,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       setTeams([...grouped.values()]);
     }
-    if (athleteRows) setAthletes((athleteRows as unknown as DbAthlete[]).map(mapAthlete));
+    if (athleteRows) {
+      const signIns = new Map(((signInRows ?? []) as DbSignIn[]).map((row) => [row.athlete_id, row.last_sign_in_at]));
+      setAthletes((athleteRows as unknown as DbAthlete[]).map((row) => mapAthlete(row, signIns)));
+    }
     if (measurementRows) setMeasurements((measurementRows as unknown as DbMeasurement[]).map(mapMeasurement));
     if (dayRows) setTestDays((dayRows as unknown as DbTestDay[]).map(mapTestDay));
     if (resultRows) setResults((resultRows as unknown as DbResult[]).map(mapResult));
@@ -373,10 +402,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setSaveState("saved");
   }, []);
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    if (!supabase) { setUser(demoUser); setNotice("Demo mode — any password opens the demo."); return; }
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw new Error("Wrong email address or password.");
+  const requestCode = useCallback(async (email: string) => {
+    if (!supabase) return;
+    const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+    const problem = codeRequestProblem(error);
+    if (problem) throw new Error(problem);
+  }, [supabase]);
+
+  const verifyCode = useCallback(async (email: string, code: string) => {
+    const token = cleanCode(code);
+    if (!token) throw new Error("The code is six digits.");
+    if (!supabase) { setUser(demoUser); setNotice("Demo mode — any code opens the demo."); return; }
+    const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+    if (error) throw new Error(verifyProblem(error));
   }, [supabase]);
 
   const signOut = useCallback(async () => {
@@ -450,6 +488,62 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [persist, supabase]);
 
+  /** Calls the invite route with the signed-in coach's token; throws the route's own message. */
+  const accessRoute = useCallback(async (method: "POST" | "DELETE", payload: Record<string, unknown>) => {
+    if (!supabase) throw new Error("Demo mode has no accounts.");
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) throw new Error("Your session has expired. Sign in again.");
+    setSaveState("saving");
+    let response: Response;
+    try {
+      response = await fetch("/api/athletes/invite", { method, headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify(payload) });
+    } catch {
+      setSaveState("offline");
+      throw new Error("Lost the connection. Check the network and try again.");
+    }
+    const body = await response.json().catch(() => ({})) as Record<string, unknown>;
+    // A refusal (4xx) is an answer, not a failed save.
+    if (!response.ok) { setSaveState(response.status >= 500 ? "error" : "saved"); throw new Error(typeof body.error === "string" ? body.error : "The change wasn’t saved."); }
+    setSaveState("saved");
+    return body;
+  }, [supabase]);
+
+  // Not optimistic: the server mints the login. Demo mode makes a pretend one.
+  const inviteAthlete = useCallback(async (id: string, email: string, options: { resend?: boolean } = {}) => {
+    const athlete = athletes.find((candidate) => candidate.id === id);
+    if (!athlete) throw new Error("No such athlete.");
+    const cleaned = cleanInviteEmail(email);
+    if ("problem" in cleaned) throw new Error(cleaned.problem);
+    let account: AthleteAccount;
+    if (supabase) {
+      const body = await accessRoute("POST", { athleteId: id, email: cleaned.email, resend: Boolean(options.resend) });
+      account = body.account as AthleteAccount;
+    } else {
+      if (athlete.account && !options.resend) throw new Error("This athlete already has an account.");
+      if (athlete.account?.lastSignInAt) throw new Error("This athlete has already signed in, so there is no invite to resend.");
+      const taken = user?.email.toLowerCase() === cleaned.email || teams.some((team) => team.members.some((member) => member.email.toLowerCase() === cleaned.email));
+      if (taken) throw new Error("That address belongs to a coach. An athlete needs their own.");
+      if (athletes.some((other) => other.id !== id && other.account?.email === cleaned.email)) throw new Error("That address already belongs to another athlete.");
+      await persist(null);
+      account = { profileId: makeUuid(), email: cleaned.email, lastSignInAt: null };
+    }
+    setAthletes((current) => current.map((candidate) => candidate.id === id ? { ...candidate, account } : candidate));
+  }, [accessRoute, athletes, persist, supabase, teams, user]);
+
+  const removeAthleteAccess = useCallback(async (id: string) => {
+    const previous = athletes.find((candidate) => candidate.id === id)?.account;
+    if (!previous) throw new Error("This athlete has no account.");
+    setAthletes((current) => current.map((candidate) => candidate.id === id ? { ...candidate, account: null } : candidate));
+    try {
+      if (supabase) await accessRoute("DELETE", { athleteId: id });
+      else await persist(null);
+    } catch (error) {
+      setAthletes((current) => current.map((candidate) => candidate.id === id ? { ...candidate, account: previous } : candidate));
+      throw error;
+    }
+  }, [accessRoute, athletes, persist, supabase]);
+
   const deleteAthlete = useCallback(async (id: string) => {
     const athlete = athletes.find((candidate) => candidate.id === id);
     if (!athlete) throw new Error("No such athlete.");
@@ -459,6 +553,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setResults((current) => current.filter((result) => result.athleteId !== id));
     setMeasurements((current) => current.filter((measurement) => measurement.athleteId !== id));
     try {
+      // Their login goes first, so no role-less login is left holding the
+      // address. Best effort: the invite route clears one it finds later.
+      if (supabase && athlete.account) await accessRoute("DELETE", { athleteId: id }).catch((error: unknown) => console.warn("[spenst] the athlete’s login was not removed", error));
       await persist(supabase && (() => supabase.rpc("delete_athlete", { target_athlete_id: id })));
     } catch (error) {
       setAthletes((current) => [...current, athlete].sort((a, b) => a.displayName.localeCompare(b.displayName, "en-GB")));
@@ -468,7 +565,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
     if (!supabase) setDemoOvrRows((current) => current.filter((row) => row.athleteId !== id));
     setOvrRowsVersion((version) => version + 1);
-  }, [athletes, measurements, persist, results, supabase]);
+  }, [accessRoute, athletes, measurements, persist, results, supabase]);
 
   const createTestDay = useCallback(async (input: { title: string; heldOn: string }) => {
     if (!user || !currentTeam) throw new Error("Choose a team first");
@@ -976,12 +1073,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<SpenstContextValue>(() => ({
     user, authLoading, workspaceLoaded, isDemoMode: !supabase, teams, currentTeam, athletes, measurements, testDays, results, saveState, notice, sidebarCollapsed,
-    setSidebarCollapsed, setCurrentTeamId: selectTeam, clearNotice: () => setNotice(null), signIn, signOut, createTeam, addAthlete, updateAthlete, removeAthleteFromTeam, deleteAthlete, createTestDay, updateTestDay, deleteTestDay, saveResult,
+    setSidebarCollapsed, setCurrentTeamId: selectTeam, clearNotice: () => setNotice(null), requestCode, verifyCode, signOut, createTeam, addAthlete, updateAthlete, removeAthleteFromTeam, deleteAthlete, inviteAthlete, removeAthleteAccess, createTestDay, updateTestDay, deleteTestDay, saveResult,
     exercises, exerciseById, seasons, periods, weekNotes, sessions, createSeason, updateSeason, createPeriod, updatePeriod, deletePeriod, setWeekNote,
     createSession, updateSession, setSessionsStatus, editSessionContent, deleteSession, copySessions, moveSessions, deleteSessions, restoreSessions, matches, createMatch, updateMatch, deleteMatch,
     testImports, ovrMappings, importOvr, undoImport, importFileUrl, loadOvrRows, loadOvrRowsForDay, ovrRowsVersion,
     customBatteries, setTeamBattery, saveBattery, deleteBattery,
-  }), [user, authLoading, workspaceLoaded, supabase, teams, currentTeam, athletes, measurements, testDays, results, saveState, notice, sidebarCollapsed, selectTeam, signIn, signOut, createTeam, addAthlete, updateAthlete, removeAthleteFromTeam, deleteAthlete, createTestDay, updateTestDay, deleteTestDay, saveResult,
+  }), [user, authLoading, workspaceLoaded, supabase, teams, currentTeam, athletes, measurements, testDays, results, saveState, notice, sidebarCollapsed, selectTeam, requestCode, verifyCode, signOut, createTeam, addAthlete, updateAthlete, removeAthleteFromTeam, deleteAthlete, inviteAthlete, removeAthleteAccess, createTestDay, updateTestDay, deleteTestDay, saveResult,
     exercises, exerciseById, seasons, periods, weekNotes, sessions, createSeason, updateSeason, createPeriod, updatePeriod, deletePeriod, setWeekNote,
     createSession, updateSession, setSessionsStatus, editSessionContent, deleteSession, copySessions, moveSessions, deleteSessions, restoreSessions, matches, createMatch, updateMatch, deleteMatch,
     testImports, ovrMappings, importOvr, undoImport, importFileUrl, loadOvrRows, loadOvrRowsForDay, ovrRowsVersion,
