@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSpenst } from "./app-provider";
 import { AppShell } from "./app-shell";
 import { PageHeading } from "./page-heading";
-import { Button, EmptyState, inputClass, Modal, textareaClass } from "./ui";
+import { Button, EmptyState, Field, inputClass, Modal, textareaClass } from "./ui";
 import { batteryFor, deviceLabels, familyOf, TESTS, type TestDefinition, type TestKey } from "@/lib/power-profile";
 import { seasonLabel, teamAthletes, testDayProgress, testDaysBySeason } from "@/lib/squad";
 import type { Athlete, Side, TestDay, TestResult } from "@/lib/types";
@@ -32,37 +32,42 @@ export function TestingBoard() {
   const squad = useMemo(() => teamAthletes(athletes, currentTeam?.id), [athletes, currentTeam?.id]);
 
   return <AppShell><div className="spenst-page">
-    <PageHeading eyebrow={currentTeam?.name ?? "Röskr"} title="Testing" description="Results come from the OVR export: import it, then pick a test day and a test. Only tape and My Jump tests are typed in here." actions={<Link href="/testing/import" className="spenst-action spenst-action-secondary"><Upload size={17} />Import from OVR</Link>} />
+    <PageHeading eyebrow={currentTeam?.name} title="Testing" description="Every test day and its results, from OVR or typed in." help={<><p>Import the OVR export, then pick a test day and a test.</p><p>Only tape-measure and My Jump tests are typed in here.</p></>} actions={<><Link href="/testing/import" className="spenst-action spenst-action-secondary"><Upload size={17} />Import from OVR</Link>{currentTeam && <NewTestDay onCreate={async (input) => { const id = await createTestDay(input); router.replace(`/testing?day=${id}`); }} />}</>} />
     {!workspaceLoaded ? <p role="status" className="spenst-loading">Loading test days …</p> : !currentTeam
       ? <EmptyState icon={<ClipboardList size={24} />} title="No teams yet" body="When you are added to a team, you can record tests here." />
       : <div className="testing-layout">
         <aside className="grid gap-4">
-          <NewTestDay onCreate={async (input) => { const id = await createTestDay(input); router.replace(`/testing?day=${id}`); }} />
           <TestDayList days={teamDays} currentId={day?.id ?? null} athletes={athletes} results={results} onSelect={(id) => router.replace(`/testing?day=${id}`)} />
         </aside>
-        {!day || !activeKey ? <EmptyState icon={<CalendarPlus size={24} />} title="No test days yet" body="Create a test day, then record the results one test at a time." />
+        {!day || !activeKey ? <EmptyState icon={<CalendarPlus size={24} />} title="No test days yet" body="Start with “New test day”, or import the OVR export." />
           : <DayBoard day={day} squad={squad} results={results} battery={battery} activeKey={activeKey} onSelectTest={setTestKey} onDeleted={() => router.replace("/testing")} />}
       </div>}
   </div></AppShell>;
 }
 
+/** The page's main action: a button that opens a short form, so the column below is the test days themselves. */
 function NewTestDay({ onCreate }: { onCreate(input: { title: string; heldOn: string }): Promise<void> }) {
+  const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [heldOn, setHeldOn] = useState("");
   const [busy, setBusy] = useState(false);
-  // Today is the browser’s today, set after mount so the server render agrees.
-  useEffect(() => { const today = () => setHeldOn(localDateKey(new Date())); today(); }, []);
-  return <form className="spenst-card grid gap-3 p-4" onSubmit={async (event) => {
-    event.preventDefault();
-    if (busy || !heldOn) return;
-    setBusy(true);
-    try { await onCreate({ title, heldOn }); setTitle(""); } catch { /* the provider has already said so */ } finally { setBusy(false); }
-  }}>
-    <h2 className="text-sm font-semibold">New test day</h2>
-    <input className={inputClass} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="E.g. Autumn test" aria-label="Test day name" />
-    <input className={inputClass} type="date" value={heldOn} onChange={(event) => setHeldOn(event.target.value)} aria-label="Date" required />
-    <Button disabled={busy}><CalendarPlus size={17} />{busy ? "Creating …" : "Create"}</Button>
-  </form>;
+  // Today is the browser’s today, set when the form opens so the server render agrees.
+  useEffect(() => { if (open) { const today = () => setHeldOn((value) => value || localDateKey(new Date())); today(); } }, [open]);
+  return <>
+    <Button size="lg" onClick={() => setOpen(true)}><CalendarPlus size={17} />New test day</Button>
+    <Modal open={open} title="New test day" size="sm" onClose={() => setOpen(false)}>
+      <form className="grid gap-4" onSubmit={async (event) => {
+        event.preventDefault();
+        if (busy || !heldOn) return;
+        setBusy(true);
+        try { await onCreate({ title, heldOn }); setTitle(""); setOpen(false); } catch { /* the provider has already said so */ } finally { setBusy(false); }
+      }}>
+        <Field label="Name" hint="Optional"><input className={inputClass} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="E.g. Autumn test" /></Field>
+        <Field label="Date"><input className={inputClass} type="date" value={heldOn} onChange={(event) => setHeldOn(event.target.value)} required /></Field>
+        <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button><Button disabled={busy}>{busy ? "Creating …" : "Create test day"}</Button></div>
+      </form>
+    </Modal>
+  </>;
 }
 
 function DayBoard({ day, squad, results, battery, activeKey, onSelectTest, onDeleted }: { day: TestDay; squad: Athlete[]; results: TestResult[]; battery: readonly TestKey[]; activeKey: TestKey; onSelectTest(key: TestKey): void; onDeleted(): void }) {

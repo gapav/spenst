@@ -1,6 +1,7 @@
 "use client";
 
 import { Database } from "lucide-react";
+import { HelpTip } from "./help-tip";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useSpenst } from "./app-provider";
@@ -46,8 +47,7 @@ export function AthleteOvrData({ athlete }: { athlete: Athlete }) {
   }, [exercise]);
 
   return <section className="spenst-card p-5" aria-labelledby="ovr-data-heading">
-    <h2 id="ovr-data-heading" className="flex items-center gap-2 text-base font-semibold"><Database size={17} />OVR data</h2>
-    <p className="mt-1 text-sm leading-6 text-[var(--ink-soft)]">Every rep, jump and sprint OVR recorded for {athlete.displayName}, training included, with every column of the export.</p>
+    <h2 id="ovr-data-heading" className="card-title"><Database size={17} />OVR data<HelpTip label="About the OVR data">Every rep, jump and sprint OVR recorded for {athlete.displayName}, training included, with every column of the export.</HelpTip></h2>
     {failed ? <p role="alert" className="mt-4 text-sm text-[var(--danger)]">Couldn’t load the OVR data.</p>
       : rows === null ? <p role="status" className="spenst-loading mt-4">Loading OVR data …</p>
       : !exercises.length ? <p className="mt-4 text-sm text-[var(--ink-soft)]">Nothing yet. <Link href="/testing/import" className="font-semibold text-[var(--ink)] underline underline-offset-4">Import an OVR export</Link> and it appears here.</p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, Ruler, ShieldCheck, UserRound } from "lucide-react";
+import { HelpTip } from "./help-tip";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useSpenst } from "./app-provider";
@@ -89,8 +90,7 @@ export function AthleteProfileScreen({ athleteId }: { athleteId: string }) {
     </div>
     <div className="profile-layout">
       <section className="spenst-card p-5" aria-labelledby="radar-heading">
-        <h2 id="radar-heading" className="text-base font-semibold">Power profile</h2>
-        <p className="mt-1 text-sm text-[var(--ink-soft)]">Each spoke runs from the squad’s weakest result on that test (centre) to its best (edge); the dashed line is the {comparison.label.toLocaleLowerCase("en-GB")}. A picture of this squad, not a score.</p>
+        <h2 id="radar-heading" className="card-title">Power profile<HelpTip label="How to read the power profile">Each spoke runs from the squad’s weakest result on that test (centre) to its best (edge); the dashed line is the {comparison.label.toLocaleLowerCase("en-GB")}. A picture of this squad, not a score.</HelpTip></h2>
         <div className="mt-4"><PowerRadar tests={profile.tests} reference={profile.tests.map((test) => { const average = groupLatestAverage(squadResults, comparison.athleteIds, test.test.key); return average === null ? null : positionInRange(test.squadRange, average); })} label={`Power profile for ${athlete.displayName}: ${profile.tests.map((test) => `${test.test.name} ${test.latest ? formatValue(test.latest.value, test.test.unit) : "not tested"}`).join(", ")}`} /></div>
         <FamilyLegend tests={profile.tests.map((test) => test.test)} />
       </section>
@@ -100,27 +100,25 @@ export function AthleteProfileScreen({ athleteId }: { athleteId: string }) {
 
     <div className="mt-5 grid gap-5 lg:grid-cols-3">
       <section className="spenst-card p-5" aria-labelledby="asymmetry-heading">
-        <h2 id="asymmetry-heading" className="text-base font-semibold">Asymmetry</h2>
+        <h2 id="asymmetry-heading" className="card-title">Asymmetry<HelpTip label="About asymmetry">Split squat jump, best rep per leg. Above {ASYMMETRY_TAG_PERCENT}% is tagged for extra single-leg volume on the weaker side; above {ASYMMETRY_HIGH_PERCENT}% needs close follow-up.</HelpTip></h2>
         {asymmetry && split?.latest ? <>
           <div className="mt-3"><AsymmetryStatus value={asymmetry} detailed /></div>
           <div className="stat-grid mt-4">
             <div className="stat-tile"><small>Left</small><strong>{formatValue(split.latest.sides.left ?? 0, "W")}</strong></div>
             <div className="stat-tile"><small>Right</small><strong>{formatValue(split.latest.sides.right ?? 0, "W")}</strong></div>
           </div>
-          <p className="mt-4 text-sm leading-6 text-[var(--ink-soft)]">Split squat jump, best rep per leg. Above {ASYMMETRY_TAG_PERCENT}% is tagged for extra single-leg volume on the weaker side; above {ASYMMETRY_HIGH_PERCENT}% needs close follow-up.</p>
         </> : <p className="mt-3 text-sm leading-6 text-[var(--ink-soft)]">Needs a split squat jump on both legs from the same test day.</p>}
       </section>
 
       <section className="spenst-card p-5" aria-labelledby="cod-heading">
-        <h2 id="cod-heading" className="text-base font-semibold">Change of direction</h2>
+        <h2 id="cod-heading" className="card-title">Change of direction<HelpTip label="About the change-of-direction deficit">The 505 time minus the 10 m sprint. It separates slow from poor at turning: a large deficit with a good 10 m time points at the turn, not the speed.</HelpTip></h2>
         {deficit !== null ? <>
           <div className="stat-tile mt-4"><small>COD deficit</small><strong>{formatValue(deficit, "s")}</strong><span>505 minus 10 m sprint</span></div>
-          <p className="mt-4 text-sm leading-6 text-[var(--ink-soft)]">Separates slow from poor at turning: a large deficit with a good 10 m time points at the turn, not the speed.</p>
         </> : <p className="mt-3 text-sm leading-6 text-[var(--ink-soft)]">Needs both the 505 and the 10 m sprint.</p>}
       </section>
 
       {profile.population === "youth" ? <section className="spenst-card p-5" aria-labelledby="maturity-heading">
-        <h2 id="maturity-heading" className="flex items-center gap-2 text-base font-semibold"><Ruler size={17} />Maturity</h2>
+        <h2 id="maturity-heading" className="card-title"><Ruler size={17} />Maturity<HelpTip label="About the maturity estimate" align="end">Moore et al. (2015). An estimate to read as a band, not a number to rank on — and one reason youth power tests are scored per kilo.</HelpTip></h2>
         {!athlete.measurementConsent ? <div className="spenst-context-note mt-3"><ShieldCheck size={18} /><p>No consent to store height and weight, so power tests are not scored per kilo.</p></div>
           : offset === null || !measurement ? <p className="mt-3 text-sm leading-6 text-[var(--ink-soft)]">Measure height{athlete.sex === "M" ? ", sitting height" : ""} and weight to estimate where the athlete is in the growth spurt.</p>
           : <>
@@ -129,10 +127,9 @@ export function AthleteProfileScreen({ athleteId }: { athleteId: string }) {
               <div className="stat-tile"><small>Years from peak height velocity</small><strong>{offset > 0 ? "+" : ""}{oneDecimal.format(offset)}</strong><span>± about 1 year</span></div>
               <div className="stat-tile"><small>Estimated age at PHV</small><strong>{oneDecimal.format((measuredAge ?? 0) - offset)}</strong><span>measured {formatDay(measurement.measuredOn)}</span></div>
             </div>
-            <p className="mt-4 text-sm leading-6 text-[var(--ink-soft)]">Moore et al. (2015). An estimate to read as a band, not a number to rank on — and one reason youth power tests are scored per kilo.</p>
           </>}
       </section> : <section className="spenst-card p-5" aria-labelledby="body-heading">
-        <h2 id="body-heading" className="text-base font-semibold">Body mass</h2>
+        <h2 id="body-heading" className="card-title">Body mass</h2>
         {measurement ? <div className="stat-tile mt-4"><small>Latest measurement</small><strong>{oneDecimal.format(measurement.bodyMassKg)} kg</strong><span>{formatDay(measurement.measuredOn)}</span></div>
           : <p className="mt-3 text-sm leading-6 text-[var(--ink-soft)]">No measurement. Body mass is needed to correct jump power from OVR.</p>}
       </section>}

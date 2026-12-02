@@ -6,10 +6,10 @@ import type { Team } from "@/lib/types";
 import { cn, initials } from "@/lib/utils";
 
 const crestSize = {
-  sm: "h-8 w-8 rounded-lg text-[10px]",
-  md: "h-10 w-10 rounded-xl text-xs",
-  lg: "h-14 w-14 rounded-2xl text-sm",
-  xl: "h-20 w-20 rounded-[20px] text-lg",
+  sm: "h-8 w-8 rounded-[var(--corner-sm)] text-[10px]",
+  md: "h-10 w-10 rounded-[var(--corner-md)] text-xs",
+  lg: "h-14 w-14 rounded-[var(--corner-lg)] text-sm",
+  xl: "h-20 w-20 rounded-[var(--corner-xl)] text-lg",
 } as const;
 
 export type CrestSubject = Pick<Team, "shortName" | "logoUrl">;
@@ -21,7 +21,7 @@ export type CrestSubject = Pick<Team, "shortName" | "logoUrl">;
  */
 export function TeamCrest({ team, size = "md", className }: { team: CrestSubject; size?: keyof typeof crestSize; className?: string }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const shell = cn("grid shrink-0 place-items-center overflow-hidden border border-[var(--line)] bg-[var(--paper-deep)] font-black tracking-[-.02em] text-[var(--ink)]", crestSize[size], className);
+  const shell = cn("grid shrink-0 place-items-center overflow-hidden border border-[var(--line)] bg-[var(--paper-deep)] font-bold tracking-[-.02em] text-[var(--ink)]", crestSize[size], className);
   // A logo the browser cannot load would otherwise leave a broken box in the
   // sidebar on every page, so fall back to the initials for good.
   if (!team.logoUrl || team.logoUrl === failedUrl) return <span aria-hidden="true" className={shell}>{initials(team.shortName) || "?"}</span>;

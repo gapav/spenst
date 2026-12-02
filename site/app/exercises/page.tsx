@@ -17,7 +17,7 @@ export default function ExercisesPage() {
   const groups = MODALITY_ORDER.map((key) => ({ key, entries: results.filter((exercise) => exercise.modality === key) })).filter((group) => group.entries.length);
 
   return <AppShell><div className="spenst-page">
-    <PageHeading eyebrow="Library" title="Exercises" description="Sessions are built from here. Each exercise knows what it can be measured in, and the builder offers exactly those fields." />
+    <PageHeading eyebrow="Library" title="Exercises" description="Every exercise the season’s sessions are built from." help="Each exercise knows what it can be measured in, and the session builder offers exactly those fields." />
     <div className="relative max-w-xl">
       <Search size={17} className="pointer-events-none absolute left-3.5 top-3.5 text-[var(--ink-soft)]" aria-hidden="true" />
       <input className={`${inputClass} pl-10`} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search exercises" aria-label="Search exercises" />

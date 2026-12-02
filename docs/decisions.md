@@ -177,6 +177,69 @@ reasoning is not lost.
     typed by hand has no details. Values, not scores, still: a result can be
     ranked on peak velocity, never on a points total.
 
+28. **Athletes in v1: get in, see their own results, log training**
+    (decided 1 December 2026). The first release for athletes is invites and
+    sign-in, an athlete shell with their own test results and measurement
+    consent, and the training log (#7), built in the order #10, #27, #28, #7. An athlete sees **their own values
+    only** — latest, previous, change, history, their OVR reps — and nothing
+    relative to the squad: no squad best, range, place, radar or leaderboard,
+    and no policy that lets an athlete read a teammate's data. The pgTAP RLS
+    suite (#10) passes before any real athlete signs in.
+29. **Everyone signs in with an emailed code; coaches invite athletes**
+    (decided 1 December 2026). Coaches and athletes sign in with a six-digit
+    one-time code sent by email; there are no passwords, so no password
+    reset. Sign-ups are closed (`shouldCreateUser: false`), so only an
+    invited address can ever be sent a code. A coach invites an athlete from
+    the roster through a server route ported from Grep's `auth-link`, which
+    verifies the coach and then uses `SUPABASE_SECRET_KEY` — Röskr's first
+    server-side secret — to create the account and set `athletes.profile_id`.
+    Mail goes through custom SMTP configured in Supabase, not its built-in
+    mailer.
+30. **An athlete's email lives with their account, not their record**
+    (decided 1 December 2026), widening the privacy rule by exactly this:
+    the address is in `auth.users` and `profiles`, never on `athletes`, and a
+    coach may read the profile of an athlete they can access. An athlete can
+    see whether measurements are stored and **withdraw** consent themselves
+    (which deletes them, as today); giving consent stays with the coach.
+31. **One account, one role** (decided 1 December 2026). An account is a
+    coach (team memberships) or an athlete (a linked athlete record), never
+    both. Coaches use Röskr to coach, not to log their own training; a coach
+    who also trains needs a second account. The invite route refuses an
+    address that already has the other role. Coach entry in the training log
+    (#7), built in the order #10, #27, #28, #7 stays, for athletes without accounts.
+
+32. **Velocity is for testing only** (decided 1 December 2026). Athletes have
+    no live VBT in training: the OVR is used on test days, and its export is
+    the only source of velocity. The session player never asks for, shows or
+    reacts to bar speed — no m/s targets, no typed velocity, no rep lights or
+    load suggestions — and logs load, reps and the other metrics instead.
+    This supersedes the athletes document's decision 4 (“typing it in stays
+    possible”) for training. Whether `velocity` stays a prescription metric
+    in `lib/training.ts` and what becomes of the set verdicts in `lib/vbt.ts`
+    is open.
+
+33. **The product is KlyV** (decided 1 December 2026), replacing the name
+    in decision 26. Röskr was hard to say: its “-skr” ends with no vowel,
+    and English speakers stumble on the ö. *Å klyve* is Norwegian for climbing
+    something step by step. That is what a season plan and a power profile
+    are for, and it keeps a touch of Nordic without the Old Norse. It is
+    written KlyV and is `klyv` in URLs and code. Expect several pronunciations:
+    Norwegians say it with a rounded y, English speakers mostly as *kliv*.
+    Decision 26's look stays: the Fjord palette, brass for the mark and the
+    squad best, Inter and Inter Tight. **The mark** is Kaun, the K-rune of
+    the Younger Futhark (a stave with one branch rising to the right), in
+    brass in a thin ring. Under 32 px the ring goes and the rune gets heavier.
+    **The logo** is that mark beside “klyv”, in Röskr's proportions (a 34 px
+    mark to a 26 px word, 9 px apart). The word is set like Röskr's (Inter
+    Tight 600, lowercase, tracked −2%) with one change: the top-left corners
+    of the k and the l are cut at 45°, the angle of the rune's branch,
+    0.05 em deep. Text uses plain type, without the cut. Screen readers hear
+    “KlyV”.
+    The exploration and the rules are in `docs/brand/klyv-brand-identity.pdf`
+    (source `.html` beside it). Still to decide: whether running copy keeps
+    the capital V, the domain, and when to rename `roskr` and the remaining
+    `spenst-` internals.
+
 ## Open questions
 
 Waiting on an answer from the club, OVR or real data. An answer becomes a
@@ -191,7 +254,6 @@ numbered decision above.
       For handball: by position, or not at all for youth?
 - [ ] **20 m sprint** (with 5 and 10 m splits) and **RSI from drop jumps** —
       both in the original battery discussion, neither in the catalogue yet.
-- [ ] **The name.** "Spenst" is Norwegian; the app is now English.
 - [ ] **Pro agility (5-10-5) or 505?** The sample export ran pro agility; the
       battery has the 505. They are different tests.
 - [ ] **Peak or average power** for the power profile: Peak Power is used, as

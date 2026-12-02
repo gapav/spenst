@@ -1,6 +1,7 @@
 "use client";
 
 import { ChartLine, Table2 } from "lucide-react";
+import { HelpTip } from "./help-tip";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { familyOf, formatChange, formatValue, groupHistory, ordinal, valueHistory, type ComparisonPoint, type DatedResult, type LatestValue, type ProfileTest } from "@/lib/power-profile";
 import { detailsOutOf, niceTicks, resultDetailLines } from "@/lib/ovr-data";
@@ -42,7 +43,7 @@ export function AthleteTests({ athleteId, tests, results, comparison }: { athlet
 
   return <section className="spenst-card overflow-hidden" aria-labelledby="tests-heading">
     <div className="spenst-section-heading">
-      <div><h2 id="tests-heading">Tests</h2><p>Every test day, against the {comparison.label.toLocaleLowerCase("en-GB")}. Up is better on every chart — times included.</p></div>
+      <div><h2 id="tests-heading" className="card-title">Tests<HelpTip label="How to read the test charts">Every test day, against the {comparison.label.toLocaleLowerCase("en-GB")}. Up is better on every chart — times included.</HelpTip></h2></div>
       <div className="spenst-segments" role="group" aria-label="Show as">
         <button type="button" aria-pressed={view === "chart"} onClick={() => setView("chart")}><ChartLine size={15} />Charts</button>
         <button type="button" aria-pressed={view === "table"} onClick={() => setView("table")}><Table2 size={15} />Table</button>

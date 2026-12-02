@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
  * token, and `globals.css` decides what it is in each theme. These tests keep
  * it that way: a literal colour in a component, a token only one theme
  * defines, or a palette tweak that drops a text pair below AA fails here
- * rather than on a coach's phone at 22:00. Copied from Grep, plus Röskr's
+ * rather than on a coach's phone at 22:00. Copied from Grep, plus KlyV's
  * own tokens.
  */
 const root = path.resolve(import.meta.dirname, "..");
@@ -98,7 +98,7 @@ describe("theme tokens", () => {
     ...[1, 2, 3].map((band): [string, string, number] => ["--on-accent", `--tag-band-${band}-fill`, 4.5]),
     ...["apricot", "lilac", "sage", "blue", "rose", "honey"]
       .map((team): [string, string, number] => ["--ink", `--team-${team}-tint`, 4.5]),
-    // Röskr's own: the signature under its label, brass (the mark and the
+    // KlyV's own: the signature under its label, brass (the mark and the
     // squad best) as a mark on paper and card, the five tier chips, and the
     // chart marks against the card they are drawn on.
     ["--on-signature", "--signature", 4.5],
@@ -115,6 +115,10 @@ describe("theme tokens", () => {
     ["--match", "--surface", 3],
     ...[1, 2, 3, 4, 5].map((tier): [string, string, number] => [`--tier-${tier}-ink`, `--tier-${tier}`, 4.5]),
     ...[1, 2, 3, 4, 5].map((tier): [string, string, number] => [`--tier-${tier}-mark`, "--surface", 2]),
+    // The one selected look (decision 33): its label, and plain ink, on its wash.
+    ["--select-ink", "--select-bg", 4.5],
+    ["--ink", "--select-bg", 4.5],
+    ["--select-line", "--surface", 3],
     ["--chart-series", "--surface", 3],
     ["--chart-reference", "--surface", 3],
     ...["strength", "power", "plyometric", "sprint", "prep"]

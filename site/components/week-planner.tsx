@@ -288,7 +288,7 @@ export function WeekStrip({ weekStart, label, showBlock }: { weekStart: string; 
   return <section className="week-strip" aria-label={`${label}, ${formatDay(weekStart, { day: "numeric", month: "short" })} to ${formatDay(addDays(weekStart, 6), { day: "numeric", month: "short" })}`}>
     <header className="week-strip-head">
       <div className="week-strip-when"><strong>{label}</strong><small>Week {isoWeek(weekStart)} · {formatDay(weekStart, { day: "numeric", month: "short" })}–{formatDay(addDays(weekStart, 6), { day: "numeric", month: "short" })}</small></div>
-      {block && <Tag tone="sage">{block.title}</Tag>}
+      {block && <Tag tone="block">{block.title}</Tag>}
       {congested && <Tag tone="rose">Congested</Tag>}
       <TextCommitField label={`Note for the week starting ${formatDay(weekStart)}`} className="week-note-input" value={note} placeholder="Note, e.g. “Deload”" onCommit={(next) => void setWeekNote(season.id, weekStart, next).catch(() => undefined)} />
       <WeekSummaryLine summary={weekSummary(inWeek, exerciseById)} />

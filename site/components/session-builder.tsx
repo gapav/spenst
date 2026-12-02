@@ -75,7 +75,7 @@ export function SessionBuilder({ sessionId, onDeleted, onClose }: { sessionId: s
       <div className="min-w-0 flex-1">
         <p className="spenst-eyebrow">{[team?.shortName, session.scheduledOn && `week ${isoWeek(session.scheduledOn)}`, phase?.title, block?.title].filter(Boolean).join(" · ")}</p>
         <TextCommitField label="Session name" className="builder-title" value={session.title} onCommit={(title) => void updateSession(session.id, { title: title.trim() || "Session" }).catch(() => undefined)} />
-        {(block?.focus || block?.emphasis) && <p className="builder-context">{block.emphasis && <Tag tone="sage">{zoneLabel(block.emphasis)}</Tag>} {block.focus}</p>}
+        {(block?.focus || block?.emphasis) && <p className="builder-context">{block.emphasis && <Tag tone="block">{zoneLabel(block.emphasis)}</Tag>} {block.focus}</p>}
         <div className="builder-meta">
           <label className="metric-field"><span>Date</span><input className="metric-input is-date" type="date" value={session.scheduledOn ?? ""} onChange={(event) => void updateSession(session.id, { scheduledOn: event.target.value || null }).catch(() => undefined)} /></label>
           <label className="metric-field"><span>Time of day</span><select className="metric-input" value={session.slot ?? ""} onChange={(event) => void updateSession(session.id, { slot: (event.target.value || null) as SessionSlot | null }).catch(() => undefined)}><option value="">Any time</option><option value="am">Morning (AM)</option><option value="pm">Afternoon (PM)</option></select></label>

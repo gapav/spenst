@@ -32,7 +32,7 @@ export default function TeamPage() {
   ];
 
   return <AppShell><div className="spenst-page">
-    <PageHeading eyebrow={currentTeam ? populationLabels[currentTeam.population] : "Röskr"} title={currentTeam?.name ?? "Team"} description="The squad, the coaching staff and your settings." actions={currentTeam && <div className="flex items-center gap-3"><CreateTeamButton /><TeamCrest team={currentTeam} size="lg" /></div>} />
+    <PageHeading eyebrow={currentTeam ? populationLabels[currentTeam.population] : undefined} title={currentTeam?.name ?? "Team"} description="The squad, the coaching staff and your settings." actions={currentTeam && <div className="flex items-center gap-3"><CreateTeamButton /><TeamCrest team={currentTeam} size="lg" /></div>} />
     {!workspaceLoaded ? <p role="status" className="spenst-loading">Loading the team …</p> : !currentTeam
       ? <EmptyState icon={<Users size={24} />} title="You are not on a team yet" body={user?.isGlobalAdmin ? "Create the first team, and you’ll find the squad and the coaching staff here." : "When you are added to a team, you’ll find the squad and the coaching staff here."} action={<CreateTeamButton variant="primary" />} />
       : <>

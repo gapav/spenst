@@ -19,7 +19,7 @@ import { HelpTip } from "./help-tip";
 import { WinButton } from "./win";
 import { teamAthletes } from "@/lib/squad";
 
-const kindTone: Record<PeriodKind, TagTone> = { training: "band1", competition: "sky", break: "rose" };
+const kindTone: Record<PeriodKind, TagTone> = { training: "training", competition: "competition", break: "break" };
 const shortDay = (dateKey: string) => formatDay(dateKey, { day: "numeric", month: "short" });
 
 type DialogState = { mode: "create"; draft: Omit<Period, "id"> } | { mode: "edit"; draft: Period } | null;
@@ -62,7 +62,7 @@ export function SeasonPlanScreen() {
     <PageHeading
       eyebrow={currentTeam.name}
       title={season?.title ?? "Season plan"}
-      description={season ? <>{season.weeks} weeks · {shortDay(season.startsOn)} {season.startsOn.slice(0, 4)}–{shortDay(seasonEndsOn(season))} {seasonEndsOn(season).slice(0, 4)} · the whole team trains the same sessions</> : "Lay out the year in phases and blocks, and place the sessions in it."}
+      description={season ? <>{season.weeks} weeks · {shortDay(season.startsOn)} {season.startsOn.slice(0, 4)}–{shortDay(seasonEndsOn(season))} {seasonEndsOn(season).slice(0, 4)} · the whole team trains the same sessions</> : "No season planned yet."}
       actions={teamSeasons.length > 1 && <select className={cn(inputClass, "w-auto")} aria-label="Season" value={season?.id ?? ""} onChange={(event) => { setChosenSeasonId(event.target.value); setSelection(null); }}>{teamSeasons.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.title}</option>)}</select>}
     />
 
@@ -267,8 +267,8 @@ function PeriodPanel({ period, sessions, onEdit, onClose }: { period: Period; se
     <header className="period-panel-head">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <Tag tone={period.level === "phase" ? kindTone[period.kind] : "neutral"}>{period.level === "phase" ? periodKindLabels[period.kind] : periodLevelLabels.block}</Tag>
-          {period.emphasis && <Tag tone="sage">{zoneLabel(period.emphasis)}</Tag>}
+          <Tag tone={period.level === "phase" ? kindTone[period.kind] : "block"}>{period.level === "phase" ? periodKindLabels[period.kind] : periodLevelLabels.block}</Tag>
+          {period.emphasis && <Tag tone="block">{zoneLabel(period.emphasis)}</Tag>}
         </div>
         <h2 id="period-title">{period.title}</h2>
         <p className="period-dates">Weeks {isoWeek(period.startsOn)}–{isoWeek(periodEndsOn(period))} · {shortDay(period.startsOn)}–{shortDay(periodEndsOn(period))} · {countLabel(period.weeks, "week", "weeks")} · {countLabel(inPeriod.length, "session", "sessions")}</p>
@@ -312,7 +312,7 @@ function WeekPanel({ season, weekIndex: index, periods, onClose }: { season: Sea
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           {phase && <Tag tone={kindTone[phase.kind]}>{phase.title}</Tag>}
-          {block && <Tag tone="sage">{block.title}</Tag>}
+          {block && <Tag tone="block">{block.title}</Tag>}
         </div>
         <h2 id="week-title" className="flex items-center gap-1">Week {isoWeek(weekStart)}<PlannerHint align="start" /></h2>
         <p className="period-dates">{formatDay(weekStart, { weekday: "long", day: "numeric", month: "long" })} – {formatDay(addDays(weekStart, 6), { weekday: "long", day: "numeric", month: "long" })}</p>

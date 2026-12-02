@@ -31,11 +31,11 @@ export function ThemeSwitch({ compact = false, className }: { compact?: boolean;
 }
 
 export function ThemeCard() {
-  return <section className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5">
+  return <section className="rounded-[var(--corner-xl)] border border-[var(--line)] bg-[var(--surface)] p-5">
     <div className="flex items-start gap-3">
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--paper)] text-[var(--ink-soft)]"><Moon size={20} /></span>
       <div className="min-w-0 flex-1">
-        <h3 className="font-black">Appearance</h3>
+        <h3 className="font-semibold">Appearance</h3>
         <p className="mt-1 text-sm leading-6 text-[var(--ink-soft)]">Dark is easier on the eyes in the evening. “System” switches when your phone or computer does.</p>
       </div>
     </div>

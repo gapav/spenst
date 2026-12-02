@@ -101,7 +101,7 @@ export interface TeamSeed {
 // ---------------------------------------------------------------------------
 // Deterministic randomness and ids
 
-function generator(seed: number): () => number {
+export function generator(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;
@@ -112,7 +112,7 @@ function generator(seed: number): () => number {
   };
 }
 
-function uuidFactory(seed: number): () => string {
+export function uuidFactory(seed: number): () => string {
   const random = generator(seed);
   return () => {
     const bytes = Array.from({ length: 16 }, () => Math.floor(random() * 256));

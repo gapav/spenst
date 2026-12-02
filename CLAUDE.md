@@ -21,16 +21,17 @@ All application code lives in `site/`. At the root:
 - `.claude/rules/` — notes for one area each, loaded when you open its files.
 - `site/AGENTS.md` (aliased by `site/CLAUDE.md`) — the working rules.
 
-The product is **Röskr** (decision 26; `roskr` in URLs and code). “Spenst” was
-its working title and survives in internal names — the repository,
-`useSpenst`, the `spenst-` classes — which are not renamed yet.
+The product is **KlyV** (decision 33; `klyv` in URLs and code), which
+replaced Röskr (decision 26). “Spenst” was its first working title and
+survives in internal names — the repository, `useSpenst`, the `spenst-`
+classes — which are not renamed yet.
 
-Röskr is a **separate product** from Grep (`~/code/plannr`): its own Supabase
+KlyV is a **separate product** from Grep (`~/code/plannr`): its own Supabase
 project, accounts, teams and exercise library, and no data shared between them.
 It deliberately shares Grep's stack, versions, token names, shell, UI
 primitives and data-layer pattern, copied as code. When something is copied
 from Grep it says so in a comment; keep the shell and primitives in step with
-Grep, but not the palette or the font (Röskr's own since decision 26), and
+Grep, but not the palette or the font (its own since decision 26), and
 never couple the two apps' data or deployments.
 
 The S&C knowledge behind the domain lives in the maintainer's Obsidian vault,
@@ -153,7 +154,7 @@ it). A sided test only counts when both legs come from the same test day.
 
 ### Styling
 
-Tailwind v4 with Grep's token *names* in `app/globals.css` and Röskr's own
+Tailwind v4 with Grep's token *names* in `app/globals.css` and KlyV's own
 values, the “Fjord” palette (decision 26): night ink on ice paper,
 `--signature` fjord blue for the primary action and current page (its label
 is `--on-signature`, white in light and night in dark), brass `--mark` and
@@ -165,6 +166,17 @@ is `--on-signature`, white in light and night in dark), brass `--mark` and
 files in `public/fonts/`. `<html data-theme>` holds the resolved
 theme, set before first paint by `themeScript` (`lib/theme.ts`, key
 `spenst-theme`). The shell classes are Grep's with the prefix `spenst-`.
+
+**The system (decision 33).** Every component draws its sizes from tokens on
+`:root`: corners `--corner-xs…xl` and `--corner-pill`, control heights
+`--control-sm` / `--control` / `--control-lg` (36 / 44 / 48 px), and type
+`--type-label…display`. Don't name a token `--text-*` or `--radius-*`:
+Tailwind v4 reads those for its own utilities. Anything chosen — a tab, a
+chip, a tile, a day, the current page — uses `--select-bg` / `--select-ink` /
+`--select-line` and nothing else. Every page opens with `PageHeading` (team
+as label, title, at most one line of status, actions on the right, how-to in
+its `help`), and a card's title is `.card-title`. The logo is
+`components/logo.tsx`: the Kaun mark beside “klyv” with the k and l cut.
 
 ## Tests
 

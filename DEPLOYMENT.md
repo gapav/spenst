@@ -15,6 +15,19 @@ repository `gapav/spenst`; the Supabase project is not connected to it.
 Only the Supabase URL and publishable key are configured, both
 `NEXT_PUBLIC_*` (`site/.env.example`). There are no server-side secrets yet.
 
+## Email
+
+Sign-in codes and athlete invites (decision 29, #27) go out through Supabase's
+custom SMTP, set in the dashboard (Authentication → Emails → SMTP Settings):
+Resend's relay, `smtp.resend.com:465`, user `resend`.
+
+- **Sender, for now:** `roskr@grep.team` — Grep's domain, already verified in
+  Resend, borrowed until Röskr has its own (decided 1 December 2026). Röskr
+  uses its **own** Resend API key, restricted to sending, so either app's key
+  can be revoked without breaking the other. Nothing else is shared with Grep.
+- **Before inviting a whole squad:** verify a Röskr domain in Resend and change
+  the sender email in Supabase. That is the whole move; no code changes.
+
 ## Proposed, not decided
 
 The same shape as Grep (`~/code/plannr/DEPLOYMENT.md`), as separate projects

@@ -24,9 +24,9 @@ flowchart LR
 - **Individual by choice, not by program.** Everyone trains the team's
   sessions. A session says "split squat, easier variant available"; each
   athlete picks the level for the day in the session, with the coach.
-- **Velocity is a target where it is prescribed** ("back squat 4 × 3 at
-  0.75–0.90 m/s"), with an optional bar-speed rule for adjusting the load set
-  to set. Every rep OVR records is kept and shown on the athlete page.
+- **Velocity is for testing only** (decision 32). Athletes have no live VBT
+  in training, so the player never asks for or shows bar speed. Every rep OVR
+  records on a test day is kept and shown on the athlete page.
 
 ## Variants: an in-session choice
 
@@ -44,16 +44,20 @@ flowchart LR
 | Role | Can | Cannot |
 |---|---|---|
 | **Coach** (on one or more teams) | Plan the season, build and publish sessions, run test days, see all logs and tests for their teams | See teams they are not on |
-| **Athlete** (14+) | See the published sessions of their teams with their own variants and kilos; log sets, readiness and session RPE; see their own tests, profiles and history; see leaderboards | Edit sessions; see other athletes' data beyond leaderboards |
+| **Athlete** (14+) | See the published sessions of their teams with their own variants and kilos; log sets, readiness and session RPE; see their own tests and history (not leaderboards in v1, decision 28) | Edit sessions; see other athletes' data beyond leaderboards |
 
 An S&C coach on several teams plans each team's season separately; copying a
 session or a block between teams is the planned shortcut (not built).
 
 ## How athletes get in
 
-- The coach invites from the roster (link or QR code). The athlete sets a
-  password and the account is linked to the existing athlete record
-  (`athletes.profile_id`), so earlier tests and profiles are theirs from day one.
+- The coach invites from the roster by email (decision 29, issue #27). The
+  account is created and linked to the existing athlete record
+  (`athletes.profile_id`), so earlier tests and profiles are theirs from day
+  one; the athlete signs in with a code sent by email — no passwords.
+- An athlete sees their own values only — no squad comparison or
+  leaderboard in v1 (decision 28) — and can withdraw measurement consent
+  (decision 30). An account is a coach or an athlete, never both (decision 31).
 - **14 and up**, counted from the year they turn 14 (Norwegian age classes).
   That is above Norway's age of digital consent (13): athletes consent to
   stored measurements themselves, and there are no guardian accounts.
@@ -82,8 +86,6 @@ session or a block between teams is the planned shortcut (not built).
   what was done.
 - **Prefilled, one tap per set**, offline first (halls have poor signal),
   readiness before and session RPE after.
-- **At the OVR rack:** a set marked for live feedback asks for the best rep's
-  velocity (typed — one number per set) and shows green/red and the next load.
 - "Skipped" and "pain" with a reason, which the coach sees.
 
 The rack tablet and coach logging reuse the same player later.
@@ -147,8 +149,8 @@ All on 7 October 2026:
 1. **Both kinds of coach plan**: any coach on a team plans for it.
 2. **Athletes are 14 and up**, own accounts, own consent.
 3. **The athlete's phone comes first** among logging surfaces.
-4. **Velocity comes from the OVR export**; typing it in stays possible, one
-   number per set.
+4. ~~**Velocity comes from the OVR export**; typing it in stays possible, one
+   number per set.~~ — for training, replaced by decision 32 (1 December 2026): velocity is for testing only.
 5. **Spenst has its own exercise library** (separate app from Grep).
 6. **One plan per team, variants instead of individual programs.**
 7. ~~One OVR: velocity is a calibration tool~~ — removed 8 October 2026.

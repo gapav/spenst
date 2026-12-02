@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>KlyV — brand identity, first draft</title>
+<!--
+  Source of docs/brand/klyv-brand-identity.pdf (decision 33). The colours are
+  the Fjord tokens from site/app/globals.css, copied as literals because this is
+  a print document, not a component. Regenerate with:
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
+    --no-pdf-header-footer --virtual-time-budget=4000 \
+    --print-to-pdf=docs/brand/klyv-brand-identity.pdf docs/brand/klyv-brand-identity.html
+-->
+<style>
+@font-face { font-family: "Inter"; src: url("../../site/public/fonts/inter-latin-variable.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Inter Tight"; src: url("../../site/public/fonts/inter-tight-latin-variable.woff2") format("woff2"); font-weight: 100 900; }
+
+:root {
+  /* Light */
+  --ink: #0e2433; --ink-mid: #334b5a; --ink-soft: #4e6472; --ink-faint: #71889a;
+  --paper: #eef3f5; --paper-deep: #e6edf0; --surface: #fcfdfd; --line: #dce5ea; --line-strong: #b9c8d0;
+  --signature: #1f4e6b; --signature-wash: #1f4e6b1a; --mark: #9c7a2a; --best-wash: #c9a24a2e;
+  --tier-1: #e3eef4; --tier-2: #cfe1eb; --tier-3: #a9c8d9; --tier-4: #3b7393; --tier-5: #1f4e6b;
+  /* Dark */
+  --d-ink: #eaf1f4; --d-ink-soft: #9fb1bc; --d-paper: #08141c; --d-paper-deep: #12222d; --d-surface: #132531;
+  --d-line: #223846; --d-signature: #8ec1e3; --d-mark: #d4af5a;
+}
+
+@page { size: 297mm 210mm; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--paper); }
+body { font-family: "Inter", system-ui, sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.page { width: 297mm; height: 210mm; padding: 16mm 18mm 14mm; position: relative; overflow: hidden; page-break-after: always; background: var(--paper); display: flex; flex-direction: column; }
+.page.dark { background: var(--d-paper); color: var(--d-ink); }
+.folio { position: absolute; left: 18mm; right: 18mm; bottom: 8mm; display: flex; justify-content: space-between; font-size: 7.5pt; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); }
+.dark .folio { color: var(--d-ink-soft); }
+
+.eyebrow { font-size: 8pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); display: flex; gap: 8px; align-items: center; }
+.eyebrow b { color: var(--mark); font-weight: 700; }
+.dark .eyebrow { color: var(--d-ink-soft); } .dark .eyebrow b { color: var(--d-mark); }
+h1 { font-family: "Inter Tight"; font-weight: 600; font-size: 30pt; letter-spacing: -.03em; line-height: 1.05; margin: 6px 0 10px; }
+h2 { font-family: "Inter Tight"; font-weight: 600; font-size: 13pt; letter-spacing: -.02em; margin-bottom: 6px; }
+h3 { font-size: 7.5pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 8px; }
+.dark h3 { color: var(--d-ink-soft); }
+p { font-size: 9.5pt; line-height: 1.55; color: var(--ink-mid); max-width: 120mm; }
+.dark p { color: var(--d-ink-soft); }
+p + p { margin-top: 7px; }
+.lede { font-size: 11.5pt; line-height: 1.5; color: var(--ink-mid); max-width: 150mm; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.card.dark { background: var(--d-surface); border-color: var(--d-line); color: var(--d-ink); }
+.grid { display: grid; gap: 12px; }
+
+/* Lockup */
+.lockup { display: inline-flex; align-items: center; gap: .32em; font-family: "Inter Tight"; font-weight: 600; letter-spacing: -.02em; line-height: 1; }
+.lockup svg { width: 1.15em; height: 1.15em; flex: none; }
+.word .v { color: inherit; }
+
+/* Mark overview */
+.overview { grid-template-columns: repeat(3, 1fr); flex: 1; margin-top: 6px; }
+.overview .card { display: flex; flex-direction: column; gap: 8px; }
+.overview .tile { flex: 1; display: grid; place-items: center; border-radius: 10px; background: var(--paper); min-height: 0; }
+.overview .tile svg { width: 26mm; height: 26mm; }
+.overview .name { display: flex; justify-content: space-between; align-items: baseline; }
+.overview .name span { font-size: 8pt; color: var(--ink-faint); }
+.overview p { font-size: 8.5pt; line-height: 1.45; }
+
+/* Mark detail */
+.detail { display: grid; grid-template-columns: 92mm 1fr; gap: 14px; flex: 1; min-height: 0; }
+.hero { display: grid; place-items: center; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+.hero svg { width: 52mm; height: 52mm; }
+.right { display: grid; grid-template-rows: auto auto auto 1fr; gap: 12px; min-height: 0; }
+.lockups { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lockups .card { display: grid; place-items: center; height: 30mm; font-size: 28pt; }
+.lockups .card.light { color: var(--ink); }
+.icons { display: grid; grid-template-columns: repeat(4, auto) 1fr; gap: 14px; align-items: end; }
+.app { width: 20mm; height: 20mm; border-radius: 4.6mm; display: grid; place-items: center; }
+.app svg { width: 12mm; height: 12mm; }
+.app.ink { background: var(--ink); color: var(--d-mark); }
+.app.fjord { background: var(--signature); color: #fff; }
+.app.ice { background: var(--surface); border: 1px solid var(--line-strong); color: var(--mark); }
+.cap { font-size: 7pt; color: var(--ink-faint); margin-top: 5px; text-align: center; }
+.sizes { display: flex; gap: 10px; align-items: flex-end; justify-content: flex-end; }
+.sizes .sz { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sizes .row { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; }
+.sizes .row.l { background: var(--surface); border: 1px solid var(--line); color: var(--mark); }
+.sizes .row.d { background: var(--d-paper); color: var(--d-mark); }
+.build { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; min-height: 0; }
+.bt { border-radius: 12px; display: grid; place-items: center; position: relative; min-height: 0; }
+.bt svg { width: 46%; max-height: 62%; }
+.bt span { position: absolute; left: 9px; bottom: 7px; font-size: 6.5pt; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); }
+.grid48 { background-color: var(--surface); border: 1px solid var(--line);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 8.33% 8.33%; background-position: center; }
+.verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.verdict ul { list-style: none; font-size: 8.5pt; line-height: 1.5; color: var(--ink-mid); }
+.verdict li { padding-left: 12px; position: relative; }
+.verdict li::before { content: ""; position: absolute; left: 0; top: .62em; width: 5px; height: 1.5px; background: var(--ink-faint); }
+.verdict .plus li::before { background: var(--signature); height: 5px; top: .45em; border-radius: 50%; }
+
+/* Swatches */
+.swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.sw { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+.sw .chip { height: 22mm; }
+.sw .meta { padding: 7px 9px; font-size: 7.5pt; line-height: 1.45; color: var(--ink-soft); }
+.sw .meta b { display: block; font-size: 8.5pt; color: var(--ink); font-weight: 600; }
+.dark .sw { border-color: var(--d-line); background: var(--d-surface); }
+.dark .sw .meta { color: var(--d-ink-soft); } .dark .sw .meta b { color: var(--d-ink); }
+.ramp { display: grid; grid-template-columns: repeat(5, 1fr); height: 9mm; border-radius: 8px; overflow: hidden; margin-top: 8px; }
+
+/* Wordmark */
+.wm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; }
+.wm-grid .card { display: flex; flex-direction: column; justify-content: space-between; }
+.wm { font-family: "Inter Tight"; font-weight: 600; letter-spacing: -.035em; font-size: 54pt; line-height: 1; padding: 6mm 0 3mm; }
+.wm .v { color: var(--mark); }
+.dark .wm .v, .card.dark .wm .v { color: var(--d-mark); }
+
+/* Type */
+.type { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; flex: 1; }
+.specimen-big { font-family: "Inter Tight"; font-weight: 600; font-size: 46pt; letter-spacing: -.035em; line-height: 1; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+th { text-align: left; font-size: 7pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); padding: 6px 8px; border-bottom: 1px solid var(--line-strong); }
+td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
+td.n, th.n { text-align: right; }
+td.best { background: var(--best-wash); color: var(--mark); font-weight: 600; }
+
+/* In use */
+.appbar { display: flex; align-items: center; gap: 18px; padding: 0 16px; height: 15mm; border-radius: 12px; }
+.appbar nav { display: flex; gap: 4px; font-size: 9pt; font-weight: 500; }
+.appbar nav span { padding: 6px 11px; border-radius: 999px; }
+.appbar.l { background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
+.appbar.l nav span { color: var(--ink-soft); } .appbar.l nav .on { background: var(--signature); color: #fff; }
+.appbar.d { background: var(--d-surface); color: var(--d-ink); }
+.appbar.d nav span { color: var(--d-ink-soft); } .appbar.d nav .on { background: var(--d-signature); color: var(--ink); }
+.appbar .sp { flex: 1; }
+.avatar { width: 8mm; height: 8mm; border-radius: 50%; display: grid; place-items: center; font-size: 8pt; font-weight: 600; }
+.tab { display: inline-flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-bottom: none; border-radius: 10px 10px 0 0; padding: 8px 14px; font-size: 8.5pt; color: var(--ink-mid); }
+.tab svg { width: 16px; height: 16px; color: var(--mark); }
+.urlbar { background: var(--surface); border: 1px solid var(--line); border-radius: 0 10px 10px 10px; padding: 8px 14px; font-size: 8.5pt; color: var(--ink-soft); }
+.phone { width: 62mm; height: 100%; max-height: 150mm; border-radius: 9mm; background: linear-gradient(160deg, #163b52, #08141c 70%); padding: 9mm 6mm; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: min-content; gap: 5mm 3mm; justify-items: center; }
+.phone .ic { width: 11mm; height: 11mm; border-radius: 2.6mm; background: #ffffff1f; }
+.phone .lab { font-size: 5.5pt; color: #ffffffcc; margin-top: 1.2mm; text-align: center; }
+.phone .klyv { background: var(--ink); color: var(--d-mark); display: grid; place-items: center; box-shadow: 0 0 0 .4mm #ffffff26; }
+.phone .klyv svg { width: 6.6mm; height: 6.6mm; }
+.result { display: flex; align-items: baseline; gap: 6px; }
+.result .val { font-size: 22pt; font-weight: 600; letter-spacing: -.02em; }
+.logo { display: inline-flex; align-items: center; gap: .35em; white-space: nowrap; }
+.logo > svg { width: 1.31em; height: 1.31em; flex: none; }
+.logo .word, .kl { font-family: "Inter Tight"; font-weight: 600; letter-spacing: -.02em; line-height: 1; }
+.cut { display: inline-block; clip-path: polygon(0 100%, 0 .234em, .234em 0, 100% 0, 100% 100%); }
+.app.big { width: 30mm; height: 30mm; border-radius: 7mm; } .app.big svg { width: 18mm; height: 18mm; }
+.badge { font-size: 7pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mark); background: var(--best-wash); padding: 3px 7px; border-radius: 999px; }
+</style>
+</head>
+<body>
+<div id="doc"></div>
+
+<script>
+// The marks, on a 48 × 48 grid like the current LogoMark: straight strokes, butt
+// caps, mitred corners. `a` is the mark colour, `b` the second tone (ink) used
+// only by two-tone versions; `small` is the heavier cut for 16–24 px.
+const MARKS = [
+  {
+    key: "trinn", name: "Trinn", en: "The steps",
+    story: "Klyve i trinn — to climb step by step. A staircase rising left to right: the season plan, the test days, the next step up. The most literal reading of the name.",
+    plus: ["Says the name: the story is in the shape", "Reads at 16 px; nothing to lose", "Rises left to right, like a progress chart"],
+    minus: ["Stairs are common (property, finance)", "No Nordic trace on its own — the name carries it"],
+    svg: (a, b, small) => small
+      ? `<path d="M5 42 H17 V30 H29 V18 H43" fill="none" stroke="${a}" stroke-width="7" stroke-linejoin="miter"/>`
+      : `<path d="M6 41 H16 V31 H26 V21 H36 V11 H42" fill="none" stroke="${a}" stroke-width="4.5" stroke-linejoin="miter"/>`,
+  },
+  {
+    key: "topp", name: "Topp", en: "The peak",
+    story: "The V of KlyV turned upward: two chevrons climbing, the top one a summit. Also a rank insignia — earned, one stripe at a time.",
+    plus: ["Ties the mark to the wordmark’s V", "Strong at every size", "Two-tone version: brass summit, like the squad best"],
+    minus: ["Chevrons are used widely (sport, military)", "Can read as ‘scroll up’ in an interface"],
+    svg: (a, b, small) => small
+      ? `<path d="M7 24 L24 9 L41 24" fill="none" stroke="${a}" stroke-width="7"/><path d="M7 40 L24 25 L41 40" fill="none" stroke="${b || a}" stroke-width="7"/>`
+      : `<path d="M8 25 L24 11 L40 25" fill="none" stroke="${a}" stroke-width="4.5"/><path d="M8 38 L24 24 L40 38" fill="none" stroke="${b || a}" stroke-width="4.5"/>`,
+  },
+  {
+    key: "kaun", name: "Kaun", en: "The K-rune",
+    story: "Kaun (Kenaz), the K of the runic alphabet, ‘the torch’. The same construction as Röskr’s R-rune: a cut rune in a thin ring. Turned a quarter, it is a step up.",
+    plus: ["Continuity with the Röskr mark and its rules", "The ‘tad of Nordic’, in the mark rather than the name", "Simple, distinctive, brass-ready"],
+    minus: ["Out of the ring it is just ‘<’ — a back arrow", "Says nothing about climbing unless explained"],
+    svg: (a, b, small) => small
+      ? `<path d="M33 7 L13 24 L33 41" fill="none" stroke="${a}" stroke-width="7"/>`
+      : `<circle cx="24" cy="24" r="22.5" fill="none" stroke="${a}" stroke-width="2"/><path d="M30 11 L17 24 L30 37" fill="none" stroke="${a}" stroke-width="3.75"/>`,
+  },
+  {
+    key: "varde", name: "Varde", en: "The cairn",
+    story: "Three stones stacked into a cairn, the marker that shows the way over open mountain. Each test day adds a stone; the top one is brass, like the squad best.",
+    plus: ["Most ownable and most Norwegian", "Carries the brass rule: the top stone is the best", "Warm and calm — less ‘gym’, more ‘mountain’"],
+    minus: ["The name no longer says ‘cairn’ — the story needs telling", "Filled shapes, unlike the stroked rune style"],
+    svg: (a, b, small) => small
+      ? `<rect x="5" y="31" width="38" height="12" rx="6" fill="${b || a}"/><rect x="10" y="17.5" width="27" height="11.5" rx="5.75" fill="${b || a}"/><rect x="15" y="4" width="18" height="11.5" rx="5.75" fill="${a}"/>`
+      : `<rect x="7" y="33" width="34" height="9" rx="4.5" fill="${b || a}"/><rect x="11.5" y="22.5" width="25" height="9" rx="4.5" fill="${b || a}"/><rect x="17" y="12" width="15" height="9" rx="4.5" fill="${a}"/>`,
+  },
+  {
+    key: "kurve", name: "Kurve", en: "The climb line",
+    story: "A line that climbs, dips and climbs again to a brass point: a season of results as the app draws them. The product’s own picture, made a mark.",
+    plus: ["Says ‘data’ and ‘progress’ at once", "Honest about the season: not every step is up", "Two-tone: the brass point is the best"],
+    minus: ["Generic in analytics — many apps own a rising line", "Loses its dip below 24 px"],
+    svg: (a, b, small) => small
+      ? `<path d="M4 40 L17 27 L25 33 L37 17" fill="none" stroke="${b || a}" stroke-width="6.5"/><circle cx="39" cy="12" r="6.5" fill="${a}"/>`
+      : `<path d="M5 38 L16 28 L24 33 L36 18" fill="none" stroke="${b || a}" stroke-width="4"/><circle cx="38.5" cy="13.5" r="5" fill="${a}"/>`,
+  },
+  {
+    key: "v", name: "V", en: "The letter",
+    story: "No symbol: the capital V of the wordmark stands alone, in brass. The odd capital becomes the brand’s signature, and the identity is the name.",
+    plus: ["Makes the capital V a feature, not a quirk", "One system: the wordmark is the logo", "Cheapest to keep consistent"],
+    minus: ["V reads as ‘five’, ‘versus’ or a check mark", "Says nothing on its own about climbing"],
+    svg: (a, b, small) => small
+      ? `<path d="M8 7 L24 41 L40 7" fill="none" stroke="${a}" stroke-width="7.5"/>`
+      : `<path d="M10 10 L24 39 L38 10" fill="none" stroke="${a}" stroke-width="5"/>`,
+  },
+];
+
+const L = { ink: "#0e2433", mark: "#9c7a2a", fjord: "#1f4e6b", dInk: "#eaf1f4", dMark: "#d4af5a" };
+const svg = (m, a, b, small, cls = "") => `<svg viewBox="0 0 48 48" class="${cls}" aria-hidden="true">${m.svg(a, b, small)}</svg>`;
+const lockup = (m, a, b, size) => `<span class="lockup" style="font-size:${size}">${svg(m, a, b, false)}<span class="word">KlyV</span></span>`;
+const folio = (n, label) => `<div class="folio"><span>KlyV · Brand identity · December 2026</span><span>${label} · ${n}</span></div>`;
+const twoTone = m => ["topp", "varde", "kurve"].includes(m.key);
+
+let pages = [];
+let n = 0;
+const page = (html, cls = "", label = "") => { n++; pages.push(`<section class="page ${cls}">${html}${folio(n, label)}</section>`); };
+
+// 9b — Kaun, turned: the rune as drawn points back, like a back arrow.
+const TURNED = [
+  {
+    key: "fram", name: "C1 · Fram", en: "Mirrored, pointing forward",
+    note: "Runes were cut in either direction, so the mirrored rune is still the rune. It reads as forward and onward — but in a ring it also reads as a ‘next’ or ‘play’ button.",
+    svg: (a, b, small) => small
+      ? `<path d="M15 7 L34 24 L15 41" fill="none" stroke="${a}" stroke-width="7"/>`
+      : `<circle cx="24" cy="24" r="22.5" fill="none" stroke="${a}" stroke-width="2"/><path d="M19 11 L32 24 L19 37" fill="none" stroke="${a}" stroke-width="3.75"/>`,
+  },
+  {
+    key: "opp", name: "C2 · Opp", en: "Turned up a quarter",
+    note: "The rune turned to point up: a step, a summit, <i>klyve</i>. Calm and clear — but a chevron pointing up in a ring is the web’s ‘back to top’ button.",
+    svg: (a, b, small) => small
+      ? `<path d="M7 33 L24 15 L41 33" fill="none" stroke="${a}" stroke-width="7"/>`
+      : `<circle cx="24" cy="24" r="22.5" fill="none" stroke="${a}" stroke-width="2"/><path d="M11 30 L24 17 L37 30" fill="none" stroke="${a}" stroke-width="3.75"/>`,
+  },
+  {
+    key: "ung", name: "C3 · Younger Kaun", en: "The Viking-age K",
+    note: "Kaun as the Younger Futhark wrote it, the runes of Viking-age Norway: a stave with one branch rising to the right. The real rune, not a turned one; it climbs up and forward, and it looks like no interface icon.",
+    svg: (a, b, small) => small
+      ? `<path d="M16 4 V44 M16 28 L37 7" fill="none" stroke="${a}" stroke-width="7"/>`
+      : `<path d="M20 10 V38 M20 25 L32 13" fill="none" stroke="${a}" stroke-width="3.75"/><circle cx="24" cy="24" r="22.5" fill="none" stroke="${a}" stroke-width="2"/>`,
+  },
+];
+// The logo: the mark beside the name, in Röskr's proportions (a 34 px mark to a
+// 26 px word, 9 px apart). The mark is the Younger Kaun in its ring (C3). The
+// word is Inter Tight 600, lowercase, tracked −2%, with one carved detail: the
+// top-left corners of the k and the l are cut at 45°, the angle of the rune's
+// branch, 0.05 em deep. In a line box of 1 em the baseline sits 0.864 em down
+// and the ascender 0.727 em above it, so the corner is at (0.047, 0.137) em and
+// the cut runs along x + y = 0.234 em.
+const MARK = TURNED[2];
+const word = (cut = true) => `<span class="word" aria-hidden="true">${cut ? `<span class="cut">k</span><span class="cut">l</span>` : "kl"}yv</span>`;
+const logo = (size, ink, runeColour) => `<span class="logo" role="img" aria-label="KlyV" style="font-size:${size}; color:${ink}">${svg(MARK, runeColour, null, false)}${word()}</span>`;
+const mk = (c, small = false) => svg(MARK, c, null, small);
+
+// 1 — Cover
+page(`
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:10mm">
+    <div class="eyebrow"><b>●</b> Brand identity · December 2026</div>
+    <div>${logo("132pt", "var(--d-ink)", L.dMark)}</div>
+    <p class="lede" style="color:var(--d-ink-soft); font-size:14pt">Å klyve — to climb something, step by step.<br>Testing, the power profile and the season plan for team-sport squads.</p>
+  </div>
+  <div style="display:flex; gap:6mm; align-items:center">
+    <div class="app ink" style="box-shadow:0 0 0 1px #ffffff26">${mk(L.dMark)}</div>
+    <div class="app fjord">${mk("#ffffff")}</div>
+    <p style="color:var(--d-ink-soft); font-size:8.5pt; max-width:95mm; margin-left:3mm">The mark is Kaun, the K-rune of Viking-age Norway, in a ring. The name beside it is Inter Tight, with the tops of its k and l cut at the rune’s angle.</p>
+  </div>`, "dark", "Cover");
+
+// 2 — The name
+page(`
+  <div class="eyebrow">01 · The name</div>
+  <h1>Climb it, step by step.</h1>
+  <div style="display:grid; grid-template-columns: 1.1fr 1fr; gap:14mm; margin-top:4mm; flex:1">
+    <div>
+      <div class="card" style="padding:18px 20px">
+        <div style="display:flex; align-items:baseline; gap:12px">
+          <span class="specimen-big" style="font-size:34pt">klyve</span>
+          <span style="font-size:10pt; color:var(--ink-faint)">/ˈklyːvə/ · verb · Norwegian</span>
+        </div>
+        <p style="margin-top:8px; font-size:10.5pt">To climb something — a fence, a rock face, a ladder — one step at a time, using hands and feet.</p>
+      </div>
+      <p style="margin-top:14px">An athlete doesn’t jump to the top. They climb: a test day, a block of training, another test day. KlyV is the tool for that climb — what was measured, what changed, and what the next step is.</p>
+      <p>The name keeps a touch of the Nordic — the <i>y</i> no English word would choose — without asking anyone to say an Old Norse cluster. It replaces Röskr (decision 33); the Fjord look from decision 26 stays.</p>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h3>How it is written</h3>
+        <table>
+          <tr><td style="width:38%">The logo</td><td>${logo("15pt", "var(--ink)", L.mark)}</td></tr>
+          <tr><td>URLs, code, email</td><td><code style="font-size:9.5pt">klyv</code></td></tr>
+          <tr><td>Running copy</td><td>KlyV <span style="color:var(--ink-faint)">— or Klyv; to decide (p. 5)</span></td></tr>
+        </table>
+      </div>
+      <div class="card"><h3>How it is said</h3>
+        <table>
+          <tr><td style="width:38%">Norwegian</td><td>klyv — the rounded <i>y</i> of <i>by</i>, <i>lys</i></td></tr>
+          <tr><td>English</td><td>kliv, as in <i>give</i> — or kleev</td></tr>
+        </table>
+        <p style="margin-top:8px; font-size:8.5pt">Both are right. Nobody gets the name wrong; they only get the accent.</p>
+      </div>
+    </div>
+  </div>`, "", "The name");
+
+// 3 — The logo
+page(`
+  <div class="eyebrow">02 · The logo</div>
+  <h1 style="font-size:24pt">The rune, and the name beside it.</h1>
+  <div style="display:grid; grid-template-columns: 1.45fr 1fr; grid-template-rows: 1fr auto; gap:12px; flex:1; min-height:0">
+    <div class="card" style="display:grid; place-items:center">${logo("96pt", "var(--ink)", L.mark)}</div>
+    <div style="display:grid; grid-template-rows: 1fr 1fr; gap:12px">
+      <div class="card dark" style="display:grid; place-items:center">${logo("42pt", "var(--d-ink)", L.dMark)}</div>
+      <div style="border-radius:14px; background:var(--signature); display:grid; place-items:center">${logo("42pt", "#ffffff", L.dMark)}</div>
+    </div>
+    <div class="card" style="grid-column: 1 / -1; display:grid; grid-template-columns: repeat(3, 1fr); gap:16px">
+      <div><h3>The rune</h3><p style="font-size:8.5pt">Kaun, the K of the Younger Futhark — the runes of Viking-age Norway — in a thin ring, in brass. It sits beside the name as Röskr’s rune did: a 34 px mark to a 26 px word, 9 px apart.</p></div>
+      <div><h3>Colour</h3><p style="font-size:8.5pt">Ink letters, a brass rune: brass still means only two things, the mark and the squad best. On night the letters go ice and the rune takes the lighter brass; on fjord blue the letters go white.</p></div>
+      <div><h3>The letters</h3><p style="font-size:8.5pt">Inter Tight 600, lowercase, tracked −2%, with one carved detail: the tops of the k and the l are cut at 45°, the angle of the rune’s branch. It passes unnoticed in a header, but letters and rune look cut by the same hand.</p></div>
+    </div>
+  </div>`, "", "The logo");
+
+// 4 — The mark
+page(`
+  <div class="eyebrow">03 · The mark</div>
+  <h1 style="font-size:24pt">Where the name doesn’t fit, the rune stands alone.</h1>
+  <div style="display:grid; grid-template-columns: 92mm 1fr; gap:14px; flex:1; min-height:0">
+    <div class="hero">${mk(L.mark)}</div>
+    <div style="display:grid; grid-template-rows: auto auto 1fr; gap:12px; min-height:0">
+      <div class="card"><h3>App icons</h3><div style="display:flex; gap:16px">
+        <div><div class="app ink">${mk(L.dMark)}</div><div class="cap">Night · default</div></div>
+        <div><div class="app fjord">${mk("#ffffff")}</div><div class="cap">Fjord</div></div>
+        <div><div class="app ice">${mk(L.mark)}</div><div class="cap">Ice</div></div>
+      </div></div>
+      <div class="card"><h3>Small sizes · under 32 px the ring goes and the rune gets heavier</h3>
+        <div style="display:flex; gap:12px">
+          <div class="sizes"><div class="row l">${[16, 24, 32, 48].map(sz => `<span style="display:inline-flex;width:${sz}px;height:${sz}px">${mk(L.mark, sz < 32)}</span>`).join("")}</div></div>
+          <div class="sizes"><div class="row d">${[16, 24, 32, 48].map(sz => `<span style="display:inline-flex;width:${sz}px;height:${sz}px">${mk(L.dMark, sz < 32)}</span>`).join("")}</div></div>
+        </div></div>
+      <div class="card"><h3>Which one, when</h3>
+        <table>
+          <tr><td>Header, sign-in, documents — wherever the name fits</td><td style="width:34%">The logo</td></tr>
+          <tr><td>App icon, avatar, social profile</td><td>The mark, in its ring</td></tr>
+          <tr><td>Favicon, and anything under 32 px</td><td>The rune alone, heavier</td></tr>
+        </table></div>
+    </div>
+  </div>`, "", "The mark");
+
+// 5 — Wordmark and copy
+page(`
+  <div class="eyebrow">04 · The logo’s versions, and the name in copy</div>
+  <h1 style="font-size:24pt">Inter Tight 600, lowercase, tracked −2% — as Röskr’s was.</h1>
+  <div class="wm-grid">
+    <div class="card"><h3>Brass rune · the default</h3><div style="padding:6mm 0 3mm">${logo("54pt", "var(--ink)", L.mark)}</div><p style="font-size:8.5pt">Ink letters, brass rune — everywhere colour is available. In single-colour print the rune goes ink too.</p></div>
+    <div class="card"><h3>The cut, close up</h3><div style="padding:2mm 0 0; display:flex; gap:12mm; align-items:flex-end"><div><div class="kl" style="font-size:84pt">kl</div><div class="cap" style="text-align:left">Inter Tight as drawn</div></div><div><div class="kl" style="font-size:84pt">${word().replace('<span class="word" aria-hidden="true">', "").replace("yv</span>", "")}</div><div class="cap" style="text-align:left">Cut at 45°, 0.05 em</div></div></div><p style="font-size:8.5pt">The only change to the type. Everything else — the y, the v, the spacing — is Inter Tight as it ships.</p></div>
+    <div class="card dark"><h3>On night</h3><div style="padding:6mm 0 3mm">${logo("54pt", "var(--d-ink)", L.dMark)}</div><p style="font-size:8.5pt; color:var(--d-ink-soft)">Dark theme: ice letters, the lighter brass #d4af5a.</p></div>
+    <div class="card"><h3>In running copy</h3>
+      <div style="font-size:11pt; line-height:1.6; padding:4mm 0; color:var(--ink-mid)">
+        “Open <b style="color:var(--ink)">KlyV</b> after the test day and the squad’s results are there.”<br>
+        “Open <b style="color:var(--ink)">Klyv</b> after the test day and the squad’s results are there.”
+      </div>
+      <p style="font-size:8.5pt">In text the name is plain type, without the cut. Still to decide: KlyV or Klyv.</p></div>
+  </div>`, "", "Versions");
+
+// 11 — Colour
+const sw = (hex, name, token, role, border) => `<div class="sw"><div class="chip" style="background:${hex};${border ? "border-bottom:1px solid var(--line)" : ""}"></div><div class="meta"><b>${name}</b>${hex} · <code>${token}</code><br>${role}</div></div>`;
+page(`
+  <div class="eyebrow">05 · Colour · Fjord (unchanged from decision 26)</div>
+  <h1 style="font-size:24pt">Night ink on ice paper. Brass is earned.</h1>
+  <h3 style="margin-top:2mm">Light</h3>
+  <div class="swatches">
+    ${sw("#0e2433", "Night", "--ink", "Text, app chrome")}
+    ${sw("#eef3f5", "Ice", "--paper", "Page", true)}
+    ${sw("#fcfdfd", "Snow", "--surface", "Cards", true)}
+    ${sw("#1f4e6b", "Fjord", "--signature", "Primary action, current page")}
+    ${sw("#9c7a2a", "Brass", "--mark / --best", "The mark and the squad best — nothing else")}
+    ${sw("#dce5ea", "Rime", "--line", "Rules and borders", true)}
+  </div>
+  <h3 style="margin-top:5mm">Dark</h3>
+  <div class="swatches">
+    ${sw("#08141c", "Polar night", "--paper", "Page")}
+    ${sw("#132531", "Deep", "--surface", "Cards")}
+    ${sw("#eaf1f4", "Ice ink", "--ink", "Text", true)}
+    ${sw("#8ec1e3", "Glacier", "--signature", "Primary action, current page")}
+    ${sw("#d4af5a", "Brass", "--mark / --best", "The mark and the squad best")}
+    ${sw("#223846", "Shadow line", "--line", "Rules and borders")}
+  </div>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:14mm; margin-top:5mm">
+    <div><h3>Tier ramp · --tier-1…5</h3><div class="ramp"><div style="background:#e3eef4"></div><div style="background:#cfe1eb"></div><div style="background:#a9c8d9"></div><div style="background:#3b7393"></div><div style="background:#1f4e6b"></div></div></div>
+    <p style="font-size:8.5pt; align-self:end">One rule carries the brand: <b>brass appears twice — the logo, and the best value in the squad.</b> A coach learns in a day that brass means “the best”, so the mark itself becomes the promise.</p>
+  </div>`, "", "Colour");
+
+// 12 — Type
+page(`
+  <div class="eyebrow">06 · Type (unchanged)</div>
+  <h1 style="font-size:24pt">Inter Tight to speak. Inter to count.</h1>
+  <div class="type">
+    <div class="card" style="display:flex; flex-direction:column; gap:10px">
+      <h3>Inter Tight · wordmark and page titles · 600</h3>
+      <div class="specimen-big">Test day,<br>week 41.</div>
+      <div style="font-family:'Inter Tight'; font-weight:600; font-size:18pt; letter-spacing:-.025em; color:var(--ink-mid)">Aa Bb Cc Kk Ll Vv Yy · Ææ Øø Åå</div>
+      <h3 style="margin-top:auto">Inter · interface · 400–650, tabular figures</h3>
+      <p style="font-size:10pt">Every figure has the same width, because coaches compare columns of numbers. 1.23 s sits over 1.71 s; 1,513 W over 987 W.</p>
+    </div>
+    <div class="card">
+      <h3>Countermovement jump · peak power</h3>
+      <table>
+        <tr><th>Athlete</th><th class="n">Power</th><th class="n">Height</th><th class="n">5 m</th></tr>
+        <tr><td>Ingrid H.</td><td class="n best">4,212 W</td><td class="n">41.8 cm</td><td class="n">1.06 s</td></tr>
+        <tr><td>Sondre B.</td><td class="n">3,987 W</td><td class="n best">43.1 cm</td><td class="n">1.04 s</td></tr>
+        <tr><td>Maja L.</td><td class="n">3,511 W</td><td class="n">36.0 cm</td><td class="n best">1.01 s</td></tr>
+        <tr><td>Elias T.</td><td class="n">3,204 W</td><td class="n">34.7 cm</td><td class="n">1.12 s</td></tr>
+        <tr><td>Nora K.</td><td class="n">2,986 W</td><td class="n">33.9 cm</td><td class="n">1.09 s</td></tr>
+      </table>
+      <p style="font-size:8pt; margin-top:8px">Illustrative values. Brass marks the squad best in each column.</p>
+    </div>
+  </div>`, "", "Type");
+
+// 13 — In use (with the mark chosen in the recommendation)
+const rec = MARK;
+page(`
+  <div class="eyebrow">07 · In use</div>
+  <h1 style="font-size:24pt">Where the mark lives.</h1>
+  <div style="display:grid; grid-template-columns: 1fr 62mm; gap:14px; flex:1; min-height:0">
+    <div style="display:grid; grid-template-rows: auto auto auto auto 1fr; gap:10px; min-height:0">
+      <div class="appbar l">${logo("19pt", "var(--ink)", L.mark)}<nav><span>Squad</span><span class="on">Testing</span><span>Plan</span><span>Library</span></nav><div class="sp"></div><div class="avatar" style="background:var(--signature); color:#fff">GP</div></div>
+      <div class="appbar d">${logo("19pt", "var(--d-ink)", L.dMark)}<nav><span>Squad</span><span>Testing</span><span class="on">Plan</span><span>Library</span></nav><div class="sp"></div><div class="avatar" style="background:var(--d-signature); color:var(--ink)">GP</div></div>
+      <div><span class="tab">${svg(rec, L.mark, null, true)} Test day · KlyV</span><div class="urlbar">klyv.team/testing</div></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+        <div class="card"><h3>Squad best · CMJ</h3><div class="result"><span class="val">43.1</span><span style="color:var(--ink-soft)">cm</span><span class="badge">Best</span></div><p style="font-size:8pt; margin-top:4px">Sondre B. · 14 Oct</p></div>
+        <div class="card" style="display:flex; flex-direction:column; justify-content:center; align-items:center; gap:8px; text-align:center">
+          ${logo("26pt", "var(--ink)", L.mark)}
+          <p style="font-size:8pt">Sign in with the code we emailed you.</p></div>
+      </div>
+      <div style="border-radius:14px; background:var(--signature); color:#fff; padding:14px 18px; display:flex; flex-direction:column; justify-content:space-between">
+        <div style="display:flex; justify-content:space-between; align-items:center">${logo("16pt", "#ffffff", L.dMark)}<span style="font-size:7.5pt; letter-spacing:.1em; text-transform:uppercase; color:#ffffffb3">Season report</span></div>
+        <div style="font-family:'Inter Tight'; font-weight:600; font-size:22pt; letter-spacing:-.03em; line-height:1.05">Senior team · 2026/27<br><span style="color:#8ec1e3">Three test days, one climb.</span></div>
+      </div>
+    </div>
+    <div class="phone">
+      ${["Mail","Calendar","Photos","Camera","OVR","Maps","Notes"].map(l => `<div><div class="ic"></div><div class="lab">${l}</div></div>`).join("")}
+      <div><div class="ic klyv">${svg(rec, L.dMark, null, false)}</div><div class="lab">KlyV</div></div>
+    </div>
+  </div>`, "", "In use");
+
+// 9 — Decided
+page(`
+  <div class="eyebrow">08 · Decided</div>
+  <h1>The rune, and the name beside it.</h1>
+  <div style="flex:1; margin-top:2mm; border-radius:16px; background:var(--d-paper); display:flex; align-items:center; justify-content:center; gap:20mm">
+    ${logo("64pt", "var(--d-ink)", L.dMark)}
+    <div class="app ink big" style="box-shadow:0 0 0 1px #ffffff26">${mk(L.dMark)}</div>
+  </div>
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:12px">
+    <div class="card"><h3>Decided</h3><ul style="list-style:none; font-size:9pt; line-height:1.7; color:var(--ink-mid)">
+      <li>The logo: the ringed Kaun in brass beside “klyv” — Inter Tight 600, lowercase, −2%, the k and l cut at 45°</li>
+      <li>The mark alone for icons and avatars; without the ring under 32 px</li>
+      <li>The Fjord palette and the type from decision 26, unchanged</li></ul></div>
+    <div class="card"><h3>Still to decide</h3><ul style="list-style:none; font-size:9pt; line-height:1.7; color:var(--ink-mid)">
+      <li>KlyV or Klyv in running copy</li>
+      <li>The domain — klyv.team, .app or .no (unchecked), and a clash check</li>
+      <li>Then: the logo into the app, and the <code>roskr</code> / <code>spenst-</code> rename</li></ul></div>
+  </div>`, "", "Decided");
+
+// Appendix — the exploration that led here
+// 3 — Overview
+page(`
+  <div class="eyebrow">Appendix · How we got here · six directions</div>
+  <h1 style="font-size:24pt">Six ways to draw a climb.</h1>
+  <div class="grid overview">
+    ${MARKS.map((m, i) => `<div class="card">
+      <div class="tile">${svg(m, L.mark, twoTone(m) ? L.ink : null, false)}</div>
+      <div class="name"><h2 style="margin:0">${String.fromCharCode(65 + i)} · ${m.name}</h2><span>${m.en}</span></div>
+      <p>${m.story}</p>
+    </div>`).join("")}
+  </div>`, "", "Marks");
+
+// 4–9 — One page per mark
+MARKS.forEach((m, i) => {
+  const b = twoTone(m) ? L.ink : null, db = twoTone(m) ? L.dInk : null;
+  page(`
+    <div class="eyebrow">Appendix · Direction ${String.fromCharCode(65 + i)}</div>
+    <h1 style="font-size:24pt">${m.name} <span style="color:var(--ink-faint); font-weight:500">— ${m.en[0].toLowerCase() + m.en.slice(1)}</span></h1>
+    <div class="detail">
+      <div style="display:grid; grid-template-rows: 1fr auto; gap:12px; min-height:0">
+        <div class="hero">${svg(m, L.mark, b, false)}</div>
+        <p style="font-size:9pt">${m.story}</p>
+      </div>
+      <div class="right">
+        <div class="lockups">
+          <div class="card light">${lockup(m, L.mark, b, "28pt")}</div>
+          <div class="card dark">${lockup(m, L.dMark, db, "28pt")}</div>
+        </div>
+        <div class="icons">
+          <div><div class="app ink">${svg(m, L.dMark, twoTone(m) ? L.dInk : null, false)}</div><div class="cap">App · night</div></div>
+          <div><div class="app fjord">${svg(m, "#ffffff", twoTone(m) ? "#8ec1e3" : null, false)}</div><div class="cap">App · fjord</div></div>
+          <div><div class="app ice">${svg(m, L.mark, b, false)}</div><div class="cap">App · ice</div></div>
+          <div></div>
+          <div class="sizes">
+            <div class="sz"><div class="row l">${[16, 24, 32].map(s => `<span style="display:inline-flex;width:${s}px;height:${s}px">${svg(m, L.mark, b, s < 32)}</span>`).join("")}</div><div class="cap">16 · 24 · 32 px</div></div>
+            <div class="sz"><div class="row d">${[16, 24, 32].map(s => `<span style="display:inline-flex;width:${s}px;height:${s}px">${svg(m, L.dMark, db, s < 32)}</span>`).join("")}</div><div class="cap">on night</div></div>
+          </div>
+        </div>
+        <div class="verdict">
+          <div class="card"><h3>For</h3><ul class="plus">${m.plus.map(x => `<li>${x}</li>`).join("")}</ul></div>
+          <div class="card"><h3>Against</h3><ul>${m.minus.map(x => `<li>${x}</li>`).join("")}</ul></div>
+        </div>
+        <div class="build">
+          <div class="bt grid48">${svg(m, L.mark, b, false)}<span>Construction · 48-unit grid</span></div>
+          <div class="bt" style="background:var(--surface); border:1px solid var(--line)">${svg(m, L.ink, null, false)}<span>One colour · ink</span></div>
+          <div class="bt" style="background:var(--signature)">${svg(m, "#ffffff", null, false)}<span style="color:#ffffffcc">Reversed · fjord</span></div>
+          <div class="bt" style="background:var(--d-paper)">${svg(m, L.dMark, twoTone(m) ? L.dInk : null, false)}<span style="color:var(--d-ink-soft)">Night</span></div>
+        </div>
+      </div>
+    </div>`, "", `Direction ${String.fromCharCode(65 + i)}`);
+});
+
+page(`
+  <div class="eyebrow">Appendix · Direction C, turned</div>
+  <h1 style="font-size:24pt">Kaun, without looking back.</h1>
+  <p style="max-width:200mm; margin-bottom:10px">As drawn, the rune points left — and in a ring, left is ‘back’. Three ways to keep the rune and lose the arrow.</p>
+  <div class="grid" style="grid-template-columns:repeat(3, 1fr); flex:1; min-height:0">
+    ${TURNED.map(m => `<div class="card" style="display:grid; grid-template-rows: 1fr auto auto auto auto; gap:9px; min-height:0">
+      <div class="tile" style="display:grid; place-items:center; border-radius:10px; background:var(--paper); min-height:0">${svg(m, L.mark, null, false).replace('class=""', 'style="width:30mm;height:30mm"')}</div>
+      <div style="display:flex; justify-content:space-between; align-items:baseline"><h2 style="margin:0">${m.name} ${m.key === "ung" ? `<span class="badge">Chosen</span>` : ""}</h2><span style="font-size:8pt; color:var(--ink-faint)">${m.en}</span></div>
+      <p style="font-size:8.5pt; line-height:1.45">${m.note}</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px">
+        <div style="display:grid; place-items:center; height:15mm; border-radius:10px; border:1px solid var(--line); color:var(--ink)">${lockup(m, L.mark, null, "15pt")}</div>
+        <div style="display:grid; place-items:center; height:15mm; border-radius:10px; background:var(--d-paper); color:var(--d-ink)">${lockup(m, L.dMark, null, "15pt")}</div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center">
+        <div class="app ink" style="width:13mm; height:13mm; border-radius:3mm">${svg(m, L.dMark, null, false).replace('class=""', 'style="width:8mm;height:8mm"')}</div>
+        <div class="app fjord" style="width:13mm; height:13mm; border-radius:3mm">${svg(m, "#ffffff", null, false).replace('class=""', 'style="width:8mm;height:8mm"')}</div>
+        <div class="sizes" style="flex:1"><div class="row l">${[16, 24, 32].map(sz => `<span style="display:inline-flex;width:${sz}px;height:${sz}px">${svg(m, L.mark, null, sz < 32)}</span>`).join("")}</div></div>
+      </div>
+    </div>`).join("")}
+  </div>`, "", "Direction C, turned");
+
+document.getElementById("doc").innerHTML = pages.join("");
+</script>
+</body>
+</html>

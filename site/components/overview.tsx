@@ -49,7 +49,7 @@ export function Overview() {
   }
 
   return <AppShell><div className="overview">
-    <div className="overview-topbar"><span className="overview-team">{currentTeam?.name ?? "Röskr"}</span></div>
+    <div className="overview-topbar"><span className="overview-team">{currentTeam?.name ?? "KlyV"}</span></div>
     <header className="overview-welcome">
       <p className="overview-greeting">{overviewSalutation(now)}, {firstName}</p>
       <h1>{headline}</h1>
@@ -60,7 +60,7 @@ export function Overview() {
     </header>
     {error && <p role="alert" className="spenst-context-note">{error}</p>}
     {loading ? <div className="spenst-loading" role="status">Loading the team’s tests …</div> : !currentTeam
-      ? <section className="overview-card overview-lead"><Users size={26} /><h2>Welcome to Röskr</h2><p className="text-[var(--ink-soft)]">When you are added to a team, its athletes and tests show up here.</p></section>
+      ? <section className="overview-card overview-lead"><Users size={26} /><h2>Welcome to KlyV</h2><p className="text-[var(--ink-soft)]">When you are added to a team, its athletes and tests show up here.</p></section>
       : <>
         <div className="overview-cards">
           <section className="overview-card overview-lead" aria-labelledby="latest-day-heading">
