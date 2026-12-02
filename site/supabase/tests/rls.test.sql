@@ -272,15 +272,17 @@ select is_empty(
 );
 
 select is_empty(
-  $$select tablename::text from pg_tables where schemaname = 'public'
-    and (has_table_privilege('anon', format('public.%I', tablename), 'select, insert, update, delete, truncate, references, trigger')
-      or has_any_column_privilege('anon', format('public.%I', tablename), 'select, insert, update, references'))$$,
+  $$select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind in ('r', 'p')
+      and (has_table_privilege('anon', c.oid, 'select, insert, update, delete, truncate, references, trigger')
+        or has_any_column_privilege('anon', c.oid, 'select, insert, update, references'))$$,
   'schema: anon has no privilege on any table in public'
 );
 
 select is_empty(
-  $$select tablename::text from pg_tables where schemaname = 'public'
-    and has_table_privilege('authenticated', format('public.%I', tablename), 'truncate, references, trigger')$$,
+  $$select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind in ('r', 'p')
+      and has_table_privilege('authenticated', c.oid, 'truncate, references, trigger')$$,
   'schema: authenticated cannot truncate, reference or trigger any table in public'
 );
 
@@ -290,7 +292,8 @@ select is_empty(
       and p.proname in ('create_team', 'add_athlete', 'delete_athlete', 'move_sessions', 'import_ovr_rows',
                         'is_global_admin', 'is_team_member', 'is_team_admin', 'shares_team', 'can_access_athlete',
                         'can_record_result', 'can_see_test_day', 'has_measurement_consent', 'is_own_athlete',
-                        'is_rostered_on', 'can_see_team', 'season_team', 'can_read_workout')
+                        'is_rostered_on', 'can_see_team', 'season_team', 'can_read_workout',
+                        'can_see_athlete_profile', 'athlete_sign_ins', 'can_manage_athlete_account')
       and has_function_privilege('anon', p.oid, 'execute')$$,
   'schema: anon cannot call any RPC or access helper'
 );
@@ -316,8 +319,18 @@ select todo_end();
 select rls_test.act_as('coach_a');
 
 -- profiles
-select is(rls_test.rows('profiles'), 2, 'coach: reads their own profile and their team’s other coach’s');
-select is(rls_test.rows('profiles', $$id = rls_test.id('athlete_1')$$), 0, 'coach: cannot read an athlete’s login profile');
+select is(rls_test.rows('profiles'), 4, 'coach: reads their own profile, their team’s other coach’s and their linked athletes’');
+-- Decision 30 (#27): a coach reads the profile — email, minimised name — of an athlete they can access.
+select is(rls_test.rows('profiles', $$id = rls_test.id('athlete_1')$$), 1, 'coach: reads the login profile of their own linked athlete');
+select is(rls_test.rows('profiles', $$id = rls_test.id('athlete_b')$$), 0, 'coach: cannot read the login profile of another team’s athlete');
+select is((select count(*)::int from public.athlete_sign_ins()), 2, 'athlete_sign_ins: a coach sees the sign-in state of their linked athletes only');
+select is((select count(*)::int from public.athlete_sign_ins() where athlete_id = rls_test.id('xb')), 0, 'athlete_sign_ins: nothing about another team’s athlete');
+select is(rls_test.try('profiles', 'update', $$update public.profiles set full_name = 'Renamed' where id = rls_test.id('athlete_1')$$), '0', 'coach: reads but cannot rename their athlete’s profile');
+select is((select full_name from public.profiles where id = rls_test.id('athlete_1')), 'Rls O.', 'privacy: a linked athlete’s profile carries their minimised display name');
+-- The invite route's gate (#27): a coach on every team the athlete is on.
+select ok(public.can_manage_athlete_account(rls_test.id('x1')), 'can_manage_athlete_account: a coach manages the login of an athlete on their team');
+select ok(not public.can_manage_athlete_account(rls_test.id('xs')), 'can_manage_athlete_account: not of an athlete also on a team they do not coach');
+select ok(not public.can_manage_athlete_account(rls_test.id('xb')), 'can_manage_athlete_account: not of another team’s athlete');
 select is(rls_test.try('profiles', 'insert', $$insert into public.profiles (id, email) values (gen_random_uuid(), 'x@example.com')$$), 'denied', 'coach: cannot insert a profile');
 select is(rls_test.try('profiles', 'update', $$update public.profiles set full_name = 'Coach A' where id = auth.uid()$$), '1', 'coach: renames their own profile');
 select is(rls_test.try('profiles', 'update', $$update public.profiles set full_name = 'Hijacked' where id = rls_test.id('coach_b')$$), '0', 'coach: cannot rename someone else’s profile');
@@ -494,6 +507,11 @@ select is(rls_test.rows('athletes', $$id in (rls_test.id('x1'), rls_test.id('x2'
 select is(rls_test.rows('teams', $$id = rls_test.id('team_a')$$), 0, 'other coach: cannot read team A');
 select is(rls_test.rows('team_memberships', $$team_id = rls_test.id('team_a')$$), 0, 'other coach: cannot read team A’s memberships');
 select is(rls_test.rows('profiles', $$id = rls_test.id('coach_a')$$), 0, 'other coach: cannot read team A’s coach’s profile');
+select is(rls_test.rows('profiles', $$id in (rls_test.id('athlete_1'), rls_test.id('athlete_2'))$$), 0, 'other coach: cannot read the login profiles of team A’s athletes');
+select is(rls_test.rows('profiles', $$id = rls_test.id('athlete_b')$$), 1, 'other coach: reads the login profile of their own linked athlete');
+select is((select count(*)::int from public.athlete_sign_ins() where athlete_id in (rls_test.id('x1'), rls_test.id('x2'))), 0, 'athlete_sign_ins: another team’s coach sees nothing of team A’s athletes');
+select ok(not public.can_manage_athlete_account(rls_test.id('xs')), 'can_manage_athlete_account: the other team’s coach cannot manage the shared athlete’s login either');
+select ok(public.can_manage_athlete_account(rls_test.id('xb')), 'can_manage_athlete_account: the other coach manages their own athlete’s login');
 select is(rls_test.rows('team_athletes', $$team_id = rls_test.id('team_a')$$), 0, 'other coach: cannot read team A’s roster');
 select is(rls_test.rows('athlete_measurements', $$athlete_id in (rls_test.id('x1'), rls_test.id('x2'))$$), 0, 'other coach: cannot read team A’s measurements');
 select is(rls_test.rows('test_days', $$id = rls_test.id('td2')$$), 0, 'other coach: cannot read a team A test day none of their athletes has a result on');
@@ -525,7 +543,8 @@ select is(rls_test.try('set_logs', 'delete', $$delete from public.set_logs where
 select rls_test.act_as('coach_a2');
 
 select is(rls_test.rows('athletes'), 3, 'plain coach: reads the athletes on their team');
-select is(rls_test.rows('profiles'), 2, 'plain coach: reads their own profile and their team’s admin’s');
+select is(rls_test.rows('profiles'), 4, 'plain coach: reads their own profile, their team’s admin’s and their linked athletes’');
+select ok(public.can_manage_athlete_account(rls_test.id('x1')), 'can_manage_athlete_account: a plain coach on the athlete’s only team may manage their login');
 select is(rls_test.try('test_days', 'insert', $$insert into public.test_days (team_id, held_on, created_by) values (rls_test.id('team_a'), '2026-11-02', auth.uid())$$), '1', 'plain coach: adds a test day');
 select is(rls_test.try('test_days', 'delete', $$delete from public.test_days where id = rls_test.id('td1')$$), '0', 'plain coach: cannot delete a test day (admins only)');
 select is(rls_test.try('seasons', 'delete', $$delete from public.seasons where id = rls_test.id('season_a')$$), '0', 'plain coach: cannot delete a season (admins only)');
@@ -624,6 +643,12 @@ select todo_end();
 select is(rls_test.try('athletes', 'update', $$update public.athletes set position = 'pivot' where id = rls_test.id('x1')$$), '0', 'athlete: cannot write their own athletes row');
 select is(rls_test.try('athletes', 'update', $$update public.athletes set measurement_consent = false where id = rls_test.id('x1')$$), '0', 'athlete: cannot change their own measurement consent');
 select is(rls_test.try('athletes', 'update', $$update public.athletes set profile_id = null where id = rls_test.id('x1')$$), 'denied', 'athlete: cannot unlink their athlete record');
+select is(rls_test.try('athletes', 'update', $$update public.athletes set profile_id = auth.uid() where id = rls_test.id('xs')$$), 'denied', 'athlete: cannot link themselves to another athlete record');
+select is(rls_test.try('athletes', 'update', $$update public.athletes set profile_id = auth.uid()$$), 'denied', 'athlete: cannot set profile_id on any row');
+select is((select count(*)::int from public.athlete_sign_ins()), 0, 'athlete_sign_ins: an athlete sees no one’s sign-in state, their own included');
+select ok(not public.can_manage_athlete_account(rls_test.id('x1')), 'can_manage_athlete_account: an athlete cannot manage their own login');
+update public.profiles set full_name = 'Ida Marie Kristiansen' where id = auth.uid();
+select is((select full_name from public.profiles where id = auth.uid()), 'Rls O.', 'privacy: an athlete renaming their profile keeps their minimised display name');
 select is(rls_test.try('team_athletes', 'insert', $$insert into public.team_athletes (team_id, athlete_id) values (rls_test.id('team_b'), rls_test.id('x1'))$$), 'denied', 'athlete: cannot roster themselves on another team');
 select is(rls_test.try('team_athletes', 'delete', $$delete from public.team_athletes where athlete_id = rls_test.id('x1')$$), '0', 'athlete: cannot take themselves off the roster');
 select is(rls_test.try('team_memberships', 'insert', $$insert into public.team_memberships (team_id, profile_id, role) values (rls_test.id('team_a'), auth.uid(), 'coach')$$), 'denied', 'athlete: cannot make themselves a coach');

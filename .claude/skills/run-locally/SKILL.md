@@ -28,11 +28,13 @@ description: Run Spenst on this machine — start and stop the dev server on por
 
 ## Signing in
 
-- **Demo mode:** any email and any password (“Demo mode — any password opens
+- **Demo mode:** any email, then any six digits (“Demo mode — any code opens
   the demo.”).
-- **A real project:** email and password (`signInWithPassword`) for a user
-  created in the Supabase dashboard. No redirect is involved, so the port
-  doesn't matter to sign-in.
+- **A real project:** an emailed six-digit code (decision 29,
+  `signInWithOtp` with sign-ups closed, then `verifyOtp`) for a user that
+  already exists — a coach created in the Supabase dashboard, or an athlete
+  invited from their profile. No redirect is involved, so the port doesn't
+  matter to sign-in. Inviting needs `SUPABASE_SECRET_KEY` in `.env.local`.
 
 ## On a phone
 

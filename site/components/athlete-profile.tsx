@@ -7,6 +7,7 @@ import { useSpenst } from "./app-provider";
 import { AppShell } from "./app-shell";
 import { AthleteOvrData } from "./athlete-ovr-data";
 import { EditAthleteButton } from "./add-athlete";
+import { AthleteAccessCard } from "./athlete-access";
 import { PageHeading } from "./page-heading";
 import { AsymmetryStatus, FamilyLegend, PowerRadar } from "./profile-parts";
 import { AthleteTests, type Comparison } from "./athlete-tests";
@@ -137,6 +138,8 @@ export function AthleteProfileScreen({ athleteId }: { athleteId: string }) {
           : <p className="mt-3 text-sm leading-6 text-[var(--ink-soft)]">No measurement. Body mass is needed to correct jump power from OVR.</p>}
       </section>}
     </div>
+
+    <div className="mt-5 grid gap-5 lg:grid-cols-3"><AthleteAccessCard athlete={athlete} /></div>
 
     <div className="mt-5"><AthleteOvrData athlete={athlete} /></div>
   </div></AppShell>;

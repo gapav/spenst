@@ -1,3 +1,4 @@
+import type { AthleteAccount } from "./athlete-access";
 import type { SessionContent } from "./training";
 
 /**
@@ -66,6 +67,12 @@ export interface Athlete {
    * scored on absolute rather than relative values.
    */
   measurementConsent: boolean;
+  /**
+   * The login linked to the athlete (`athletes.profile_id`), if any — read
+   * through `accessStatus` (`lib/athlete-access.ts`). Optional so fixtures
+   * without one read as “No account”.
+   */
+  account?: AthleteAccount | null;
 }
 
 export interface Measurement {

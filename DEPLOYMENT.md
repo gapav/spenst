@@ -12,8 +12,19 @@ repository `gapav/spenst`; the Supabase project is not connected to it.
 | Development | `site/.env.local` pointing at the dev Supabase project | Real | Set up 13 November 2026 (#4) |
 | Production | — | Real | Not set up |
 
-Only the Supabase URL and publishable key are configured, both
-`NEXT_PUBLIC_*` (`site/.env.example`). There are no server-side secrets yet.
+The Supabase URL and publishable key are `NEXT_PUBLIC_*`
+(`site/.env.example`), as is `NEXT_PUBLIC_SITE_URL`, the address invite
+emails point at. **The first server-side secret** is `SUPABASE_SECRET_KEY`
+(issue #27): only the route `site/app/api/athletes/invite` reads it, to
+create and delete athletes' logins. It lives in `site/.env.local` (never
+committed — the repository is public) and, once there is hosting, in the
+host's server-side environment, never in a `NEXT_PUBLIC_*` variable.
+Without it the route answers 503 and nothing else breaks.
+
+Sign-in is by emailed code (decision 29). In the Supabase dashboard → Auth:
+sign-ups disabled, email OTP on with a length of 6, custom SMTP, the
+**Magic Link / OTP** template showing `{{ .Token }}`, and the **Invite**
+template pointing at `/sign-in`.
 
 ## Proposed, not decided
 
@@ -43,6 +54,7 @@ table.
 | `202611130001_delete_athlete.sql` | applied | pending |
 | `202611130002_matches_and_session_slots.sql` | applied | pending |
 | `202611140001_result_details.sql` | applied | pending |
+| `202612010001_athlete_accounts.sql` | applied | pending |
 
 There is no `202610070003`: the plan's list of migrations to apply skipped it.
 All four went into the development project on 13 November 2026, in one paste
