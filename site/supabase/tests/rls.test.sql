@@ -272,15 +272,17 @@ select is_empty(
 );
 
 select is_empty(
-  $$select tablename::text from pg_tables where schemaname = 'public'
-    and (has_table_privilege('anon', format('public.%I', tablename), 'select, insert, update, delete, truncate, references, trigger')
-      or has_any_column_privilege('anon', format('public.%I', tablename), 'select, insert, update, references'))$$,
+  $$select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind in ('r', 'p')
+      and (has_table_privilege('anon', c.oid, 'select, insert, update, delete, truncate, references, trigger')
+        or has_any_column_privilege('anon', c.oid, 'select, insert, update, references'))$$,
   'schema: anon has no privilege on any table in public'
 );
 
 select is_empty(
-  $$select tablename::text from pg_tables where schemaname = 'public'
-    and has_table_privilege('authenticated', format('public.%I', tablename), 'truncate, references, trigger')$$,
+  $$select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind in ('r', 'p')
+      and has_table_privilege('authenticated', c.oid, 'truncate, references, trigger')$$,
   'schema: authenticated cannot truncate, reference or trigger any table in public'
 );
 
